@@ -2,15 +2,16 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import { join } from "node:path";
 
+import { getIDToken, getInput, group, isDebug } from "npm/actions-core";
+import CredentialClient, { Config } from "npm/alicloud-credentials";
+import { decodeBase64Url } from "jsr/encoding";
+
+import { debug, info } from "./logger.ts";
 import {
-  debug,
-  getIDToken,
-  getInput,
-  group,
-  info,
-  isDebug,
-} from "@actions/core";
-import CredentialClient, { Config } from "@alicloud/credentials";
+  getOptionalInput,
+  parsePositiveIntegerValue,
+  resolveDefaultConstructor,
+} from "./shared.ts";
 
 export interface OidcInputs {
   audience: string | undefined;
@@ -36,6 +37,7 @@ const DEFAULT_ROLE_SESSION_NAME = "github-action-session";
 const DEFAULT_STS_REFRESH_INTERVAL_SECONDS = 300;
 const MAX_ROLE_SESSION_EXPIRATION = 43200;
 const MIN_ROLE_SESSION_EXPIRATION = 900;
+const textDecoder = new TextDecoder();
 
 type CredentialClientInstance = {
   getCredential(): Promise<Partial<OidcCredential>>;
@@ -46,9 +48,9 @@ type CredentialClientConstructor = new (
   provider?: unknown,
 ) => CredentialClientInstance;
 
-// @alicloud/credentials default export typing is not constructable in Deno.
-const CredentialClientCtor =
-  CredentialClient as unknown as CredentialClientConstructor;
+const CredentialClientCtor = resolveDefaultConstructor<
+  CredentialClientConstructor
+>(CredentialClient, "@alicloud/credentials");
 
 function decodeJwtPayload(
   idToken: string,
@@ -59,11 +61,8 @@ function decodeJwtPayload(
     return undefined;
   }
 
-  const paddedPayload = encodedPayload.replace(/-/g, "+").replace(/_/g, "/")
-    .padEnd(Math.ceil(encodedPayload.length / 4) * 4, "=");
-
   try {
-    const payloadJson = atob(paddedPayload);
+    const payloadJson = textDecoder.decode(decodeBase64Url(encodedPayload));
     const payload = JSON.parse(payloadJson) as unknown;
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
       return undefined;
@@ -89,34 +88,8 @@ function getRequiredInput(name: string): string {
   return getInput(name, { required: true }).trim();
 }
 
-function getOptionalInput(name: string): string | undefined {
-  const value = getInput(name, { required: false }).trim();
-  return value === "" ? undefined : value;
-}
-
-function parsePositiveInteger(
-  name: string,
-  value: string | undefined,
-  defaultValue: number,
-): number {
-  if (!value) {
-    return defaultValue;
-  }
-
-  if (!/^\d+$/.test(value)) {
-    throw new Error(`'${name}' must be a positive integer`);
-  }
-
-  const parsed = Number.parseInt(value, 10);
-  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
-    throw new Error(`'${name}' must be a positive integer`);
-  }
-
-  return parsed;
-}
-
 function parseRoleSessionExpiration(value: string | undefined): number {
-  const parsed = parsePositiveInteger(
+  const parsed = parsePositiveIntegerValue(
     "role-session-expiration",
     value,
     DEFAULT_ROLE_SESSION_EXPIRATION,
@@ -137,7 +110,7 @@ function parseRoleSessionExpiration(value: string | undefined): number {
   return parsed;
 }
 
-// Alibaba Cloud STS RoleSessionName: 2-64 characters, only letters, digits, -, _, ., @, =
+// Aliyun STS RoleSessionName: 2-64 characters, only letters, digits, -, _, ., @, =
 const ROLE_SESSION_NAME_PATTERN = /^[\w.\-@=]{2,64}$/;
 
 function parseRoleSessionName(value: string | undefined): string {
@@ -154,7 +127,7 @@ function parseRefreshIntervalMs(
   value: string | undefined,
   roleSessionExpiration: number,
 ): number {
-  const refreshIntervalSeconds = parsePositiveInteger(
+  const refreshIntervalSeconds = parsePositiveIntegerValue(
     "refresh-sts-token-interval-seconds",
     value,
     DEFAULT_STS_REFRESH_INTERVAL_SECONDS,
@@ -202,7 +175,7 @@ function normalizeCredential(
     !credential.securityToken
   ) {
     throw new Error(
-      "Failed to resolve a complete credential set from Alibaba Cloud",
+      "Failed to resolve a complete credential set from Aliyun",
     );
   }
 

@@ -2,43 +2,20 @@
   "$schema": "https://raw.githubusercontent.com/denoland/deno/main/cli/schemas/config-file.v1.json",
   "nodeModulesDir": "auto",
   "imports": {
-    "@actions/core": "npm:@actions/core@^3.0.0",
-    "@alicloud/cdn20180510": "npm:@alicloud/cdn20180510@8.0.0",
-    "@alicloud/credentials": "npm:@alicloud/credentials@^2.4.4",
-    "npm/actions-cache": "npm:@actions/cache@^6.0.0",
+    "jsr/async": "jsr:@std/async@^1.5.0",
+    "jsr/collections": "jsr:@std/collections@^1.3.0",
+    "jsr/commitlint": "jsr:@miscellaneous/commitlint@^0.3.2",
+    "jsr/encoding": "jsr:@std/encoding@^1.0.11",
+    "npm/actions-core": "npm:@actions/core@^3.0.1",
+    "npm/actions-cache": "npm:@actions/cache@^6.2.0",
     "npm/actions-exec": "npm:@actions/exec@^3.0.0",
     "npm/actions-io": "npm:@actions/io@^3.0.2",
-    "ali-oss": "npm:ali-oss@^6.23.0",
-    "lefthook": "npm:lefthook@^2.1.4",
-    "mime-types": "npm:mime-types@^3.0.2"
-  },
-  "permissions": {
-    "lume": {
-      "read": true,
-      "write": ["./"],
-      "import": [
-        "cdn.jsdelivr.net:443",
-        "cdn.sheetjs.com:443",
-        "jsr.io:443",
-        "deno.land:443"
-      ],
-      "net": [
-        "0.0.0.0",
-        "jsr.io:443",
-        "cdn.jsdelivr.net:443",
-        "data.jsdelivr.com:443",
-        "fonts.googleapis.com:443",
-        "fonts.gstatic.com:443",
-        "registry.npmjs.org:443",
-        "contrib.rocks:443",
-        "localhost:4318",
-        "127.0.0.1:4318"
-      ],
-      "env": true,
-      "run": true,
-      "ffi": true,
-      "sys": true
-    }
+    "npm/alicloud-cdn20180510": "npm:@alicloud/cdn20180510@9.2.0",
+    "npm/alicloud-credentials": "npm:@alicloud/credentials@^2.4.7",
+    "npm/ali-oss": "npm:ali-oss@^6.23.0",
+    "npm/ernest-logger": "npm:ernest-logger@^2.0.4",
+    "npm/ernest-logger-formatter": "npm:ernest-logger@^2.0.4/utils/formatter.js",
+    "npm/lefthook": "npm:lefthook@^2.1.10"
   },
   "lint": {
     "exclude": ["dist"]
@@ -101,5 +78,5 @@
       "command": "deno outdated --update --latest"
     }
   },
-  "allowScripts": ["npm:@alicloud/openapi-core@1.0.4", "npm:lefthook@2.1.4"]
+  "allowScripts": ["npm:lefthook@2.1.5"]
 }

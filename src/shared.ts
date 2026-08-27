@@ -1,21 +1,40 @@
 import { lstat, readdir } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 
+import type { AnnotationProperties } from "npm/actions-core";
 import {
-  debug,
   getBooleanInput as getInputBoolean,
   getInput,
   getState,
   isDebug,
   notice,
-} from "@actions/core";
-import type { AnnotationProperties } from "@actions/core";
+} from "npm/actions-core";
 
 import {
   STATE_ACCESS_KEY_ID,
   STATE_ACCESS_KEY_SECRET,
   STATE_SECURITY_TOKEN,
 } from "./constants.ts";
+export { ApiRateLimiter } from "./_api-rate-limiter.ts";
+import { debug } from "./logger.ts";
+import {
+  buildObjectKey,
+  parsePositiveIntegerValue,
+  parsePrefix,
+} from "./_shared-utils.ts";
+export {
+  buildFileUrl,
+  buildObjectKey,
+  errorMessage,
+  parsePositiveIntegerValue,
+  parsePrefix,
+  parseQuota,
+  resolveDefaultConstructor,
+  resolveOssEndpoint,
+  selectByQuota,
+  toHost,
+} from "./_shared-utils.ts";
+export type { QuotaSelection } from "./_shared-utils.ts";
 
 export interface FileEntry {
   absolutePath: string;
@@ -37,33 +56,6 @@ export interface OssBaseInputs {
   maxConcurrency: number;
   apiRpsLimit: number;
   sdkTimeoutMs: number;
-}
-
-export class ApiRateLimiter {
-  private chain: Promise<void> = Promise.resolve();
-  private readonly intervalMs: number;
-
-  constructor(limitPerSecond: number) {
-    this.intervalMs = Math.max(1, Math.ceil(1000 / limitPerSecond));
-  }
-
-  schedule<T>(fn: () => Promise<T>): Promise<T> {
-    // Run fn() as soon as the chain resolves — no unnecessary pre-call delay.
-    const next = this.chain.then(() => fn());
-
-    // After fn() settles (success or failure), enforce the rate-limit interval
-    // before the next scheduled call runs. Errors are caught here so that a
-    // failed call does not stall subsequent ones; they still propagate to the
-    // original caller via the returned `next` promise.
-    this.chain = next.then(
-      () =>
-        new Promise<void>((resolve) => setTimeout(resolve, this.intervalMs)),
-      () =>
-        new Promise<void>((resolve) => setTimeout(resolve, this.intervalMs)),
-    );
-
-    return next;
-  }
 }
 
 export function getOptionalInput(name: string): string | undefined {
@@ -94,33 +86,12 @@ export function parsePositiveIntegerInput(
   defaultValue: number,
   max?: number,
 ): number {
-  const value = getOptionalInput(name);
-  if (value === undefined) {
-    return defaultValue;
-  }
-
-  if (!/^\d+$/.test(value)) {
-    throw new Error(`'${name}' must be a positive integer`);
-  }
-
-  const parsed = Number.parseInt(value, 10);
-  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
-    throw new Error(`'${name}' must be a positive integer`);
-  }
-
-  if (max !== undefined && parsed > max) {
-    throw new Error(`'${name}' must be <= ${max}`);
-  }
-
-  return parsed;
-}
-
-export function parsePrefix(prefix: string | undefined): string {
-  if (!prefix) {
-    return "";
-  }
-
-  return prefix.replace(/\\/g, "/").replace(/^\/+/, "").replace(/\/+$/, "");
+  return parsePositiveIntegerValue(
+    name,
+    getOptionalInput(name),
+    defaultValue,
+    max,
+  );
 }
 
 export function parseOssBaseInputs(): OssBaseInputs {
@@ -165,9 +136,14 @@ export function resolveCredentialsFromState(): Credentials | undefined {
   };
 }
 
-export function resolveCredentials(): Credentials {
+export function requireCredentialsFromState(): Credentials {
+  const credentials = resolveCredentialsFromState();
+  if (credentials) {
+    return credentials;
+  }
+
   throw new Error(
-    "Missing OIDC credentials in action state. This action authenticates only through the pre step using GitHub OIDC and an Alibaba Cloud RAM role.",
+    "Missing OIDC credentials in action state. This action authenticates only through the pre step using GitHub OIDC and an Aliyun RAM role.",
   );
 }
 
@@ -181,39 +157,6 @@ export function emitDebugNotice(
   }
 
   notice(message, properties ? { title, ...properties } : { title });
-}
-
-export function toHost(endpoint: string): string {
-  if (/^https?:\/\//i.test(endpoint)) {
-    return new URL(endpoint).host;
-  }
-
-  return endpoint;
-}
-
-export function resolveOssEndpoint(
-  region: string,
-  endpoint: string | undefined,
-): string {
-  if (endpoint) {
-    try {
-      return toHost(endpoint);
-    } catch {
-      throw new Error(
-        `'endpoint' is not a valid URL or hostname: ${endpoint}`,
-      );
-    }
-  }
-
-  if (region.includes(".")) {
-    return region;
-  }
-
-  return `${region}.aliyuncs.com`;
-}
-
-export function buildObjectKey(prefix: string, relativePath: string): string {
-  return prefix === "" ? relativePath : `${prefix}/${relativePath}`;
 }
 
 export async function collectFiles(
@@ -257,11 +200,6 @@ export async function collectFiles(
   await walk(rootAbsolutePath);
   files.sort((a, b) => a.relativePath.localeCompare(b.relativePath));
   return files;
-}
-
-export function buildFileUrl(baseUrl: string, key: string): string {
-  const base = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
-  return new URL(key.replace(/^\/+/, ""), base).toString();
 }
 
 export async function collectLocalObjectKeys(

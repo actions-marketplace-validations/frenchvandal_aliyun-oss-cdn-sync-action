@@ -1,5 +1,57 @@
 # Changelog
 
+## [1.0.14](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/compare/v1.0.13...v1.0.14) (2026-05-02)
+
+
+### Bug Fixes
+
+* skip source maps in commit-via-api to stay under 45 MB ([fe90b49](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/commit/fe90b493d292533a8c5e08e5880ee115c3e0a634))
+
+## [1.0.13](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/compare/v1.0.12...v1.0.13) (2026-05-02)
+
+
+### Bug Fixes
+
+* avoid jq argument list too long in commit-via-api action ([cff7f98](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/commit/cff7f98b5713f7eef40fb497e43a394b454f8f75))
+* **ci:** avoid ARG_MAX error in commit-via-api action ([26162f9](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/commit/26162f96a3633efd1dd0894951251df41711421e))
+
+## [1.0.12](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/compare/v1.0.11...v1.0.12) (2026-04-06)
+
+
+### Bug Fixes
+
+* **logging:** surface warnings and failures through actions core ([fe6ce68](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/commit/fe6ce684e755add7fbd6ff9f57030c4e5975ef46))
+* prevent unsafe cleanup after partial deployments ([617498f](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/commit/617498fdfaaf367a6108f065ad4424f40a2fe4fa))
+
+## [1.0.11](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/compare/v1.0.10...v1.0.11) (2026-03-31)
+
+
+### Bug Fixes
+
+* **ci:** align dist workflows and shared helpers ([0db35b8](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/commit/0db35b830f8a758163280ad9dd46c9397f2d98db))
+
+## [1.0.10](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/compare/v1.0.9...v1.0.10) (2026-03-29)
+
+
+### Bug Fixes
+
+* **ci:** stop running npm postinstall scripts in deno ([5500dce](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/commit/5500dce98261151f17db32bc28fd2ac435982a4e))
+
+## [1.0.9](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/compare/v1.0.8...v1.0.9) (2026-03-29)
+
+
+### Features
+
+* **logging:** integrate ernest logger ([854579b](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/commit/854579bd0457b5cb2ec91e1809d260188f8f00a9))
+* **logging:** integrate ernest logger ([cd0abdc](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/commit/cd0abdcb4a4c30ad422a8dd73963f4db510a95c9))
+
+## [1.0.8](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/compare/v1.0.7...v1.0.8) (2026-03-28)
+
+
+### Bug Fixes
+
+* **content-type:** force RSS and Atom feed MIME types ([c1fd785](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/commit/c1fd785c5fc1b8fa28ad7c8ec4b5d8de3cc8c7c6))
+
 ## [1.0.7](https://github.com/frenchvandal/aliyun-oss-cdn-sync-action/compare/v1.0.6...v1.0.7) (2026-03-19)
 
 

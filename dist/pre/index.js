@@ -36,9 +36,7 @@ var __toESM = (
     // file that has been converted to a CommonJS file using a Babel-
     // compatible transform (i.e. "__esModule" has not been set), then set
     // "default" to the CommonJS "module.exports" for node compatibility.
-    isNodeMode || !mod || !mod.__esModule
-      ? __defProp(target, "default", { value: mod, enumerable: true })
-      : target,
+    1 ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
     mod,
   ));
 
@@ -160,7 +158,7 @@ var require_tunnel = __commonJS({
         connectOptions.headers["Proxy-Authorization"] = "Basic " +
           new Buffer(connectOptions.proxyAuth).toString("base64");
       }
-      debug2("making CONNECT request");
+      debug3("making CONNECT request");
       var connectReq = self.request(connectOptions);
       connectReq.useChunkedEncodingByDefault = false;
       connectReq.once("response", onResponse);
@@ -180,7 +178,7 @@ var require_tunnel = __commonJS({
         connectReq.removeAllListeners();
         socket.removeAllListeners();
         if (res.statusCode !== 200) {
-          debug2(
+          debug3(
             "tunneling socket could not be established, statusCode=%d",
             res.statusCode,
           );
@@ -195,7 +193,7 @@ var require_tunnel = __commonJS({
           return;
         }
         if (head.length > 0) {
-          debug2("got illegal response body from proxy");
+          debug3("got illegal response body from proxy");
           socket.destroy();
           var error2 = new Error("got illegal response body from proxy");
           error2.code = "ECONNRESET";
@@ -203,13 +201,13 @@ var require_tunnel = __commonJS({
           self.removeSocket(placeholder);
           return;
         }
-        debug2("tunneling connection has established");
+        debug3("tunneling connection has established");
         self.sockets[self.sockets.indexOf(placeholder)] = socket;
         return cb(socket);
       }
       function onError(cause) {
         connectReq.removeAllListeners();
-        debug2(
+        debug3(
           "tunneling socket could not be established, cause=%s\n",
           cause.message,
           cause.stack,
@@ -279,9 +277,9 @@ var require_tunnel = __commonJS({
       }
       return target;
     }
-    var debug2;
+    var debug3;
     if (process.env.NODE_DEBUG && /\btunnel\b/.test(process.env.NODE_DEBUG)) {
-      debug2 = function () {
+      debug3 = function () {
         var args = Array.prototype.slice.call(arguments);
         if (typeof args[0] === "string") {
           args[0] = "TUNNEL: " + args[0];
@@ -291,10 +289,10 @@ var require_tunnel = __commonJS({
         console.error.apply(console, args);
       };
     } else {
-      debug2 = function () {
+      debug3 = function () {
       };
     }
-    exports.debug = debug2;
+    exports.debug = debug3;
   },
 });
 
@@ -308,9 +306,9 @@ var require_tunnel2 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/core/symbols.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/core/symbols.js
 var require_symbols = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/core/symbols.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/core/symbols.js"(
     exports,
     module,
   ) {
@@ -384,9 +382,9 @@ var require_symbols = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/core/errors.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/core/errors.js
 var require_errors = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/core/errors.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/core/errors.js"(
     exports,
     module,
   ) {
@@ -729,6 +727,23 @@ var require_errors = __commonJS({
       }
       [kSecureProxyConnectionError] = true;
     };
+    var kMessageSizeExceededError = Symbol.for(
+      "undici.error.UND_ERR_WS_MESSAGE_SIZE_EXCEEDED",
+    );
+    var MessageSizeExceededError = class extends UndiciError {
+      constructor(message) {
+        super(message);
+        this.name = "MessageSizeExceededError";
+        this.message = message || "Max decompressed message size exceeded";
+        this.code = "UND_ERR_WS_MESSAGE_SIZE_EXCEEDED";
+      }
+      static [Symbol.hasInstance](instance) {
+        return instance && instance[kMessageSizeExceededError] === true;
+      }
+      get [kMessageSizeExceededError]() {
+        return true;
+      }
+    };
     module.exports = {
       AbortError,
       HTTPParserError,
@@ -753,13 +768,14 @@ var require_errors = __commonJS({
       RequestRetryError,
       ResponseError,
       SecureProxyConnectionError,
+      MessageSizeExceededError,
     };
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/core/constants.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/core/constants.js
 var require_constants = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/core/constants.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/core/constants.js"(
     exports,
     module,
   ) {
@@ -877,9 +893,9 @@ var require_constants = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/core/tree.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/core/tree.js
 var require_tree = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/core/tree.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/core/tree.js"(
     exports,
     module,
   ) {
@@ -1018,9 +1034,9 @@ var require_tree = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/core/util.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/core/util.js
 var require_util = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/core/util.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/core/util.js"(
     exports,
     module,
   ) {
@@ -1618,9 +1634,9 @@ var require_util = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/core/diagnostics.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/core/diagnostics.js
 var require_diagnostics = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/core/diagnostics.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/core/diagnostics.js"(
     exports,
     module,
   ) {
@@ -1809,9 +1825,9 @@ var require_diagnostics = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/core/request.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/core/request.js
 var require_request = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/core/request.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/core/request.js"(
     exports,
     module,
   ) {
@@ -1880,6 +1896,9 @@ var require_request = __commonJS({
         }
         if (upgrade && typeof upgrade !== "string") {
           throw new InvalidArgumentError("upgrade must be a string");
+        }
+        if (upgrade && !isValidHeaderValue(upgrade)) {
+          throw new InvalidArgumentError("invalid upgrade header");
         }
         if (
           headersTimeout != null &&
@@ -2143,7 +2162,11 @@ var require_request = __commonJS({
           } else if (typeof val[i] === "object") {
             throw new InvalidArgumentError(`invalid ${key} header`);
           } else {
-            arr.push(`${val[i]}`);
+            const str = `${val[i]}`;
+            if (!isValidHeaderValue(str)) {
+              throw new InvalidArgumentError(`invalid ${key} header`);
+            }
+            arr.push(str);
           }
         }
         val = arr;
@@ -2155,15 +2178,22 @@ var require_request = __commonJS({
         val = "";
       } else {
         val = `${val}`;
+        if (!isValidHeaderValue(val)) {
+          throw new InvalidArgumentError(`invalid ${key} header`);
+        }
       }
-      if (request.host === null && headerName === "host") {
+      if (headerName === "host") {
+        if (request.host !== null) {
+          throw new InvalidArgumentError("duplicate host header");
+        }
         if (typeof val !== "string") {
           throw new InvalidArgumentError("invalid host header");
         }
         request.host = val;
-      } else if (
-        request.contentLength === null && headerName === "content-length"
-      ) {
+      } else if (headerName === "content-length") {
+        if (request.contentLength !== null) {
+          throw new InvalidArgumentError("duplicate content-length header");
+        }
         request.contentLength = parseInt(val, 10);
         if (!Number.isFinite(request.contentLength)) {
           throw new InvalidArgumentError("invalid content-length header");
@@ -2196,9 +2226,9 @@ var require_request = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/dispatcher.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/dispatcher.js
 var require_dispatcher = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/dispatcher.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/dispatcher.js"(
     exports,
     module,
   ) {
@@ -2259,9 +2289,9 @@ var require_dispatcher = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/dispatcher-base.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/dispatcher-base.js
 var require_dispatcher_base = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/dispatcher-base.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/dispatcher-base.js"(
     exports,
     module,
   ) {
@@ -2274,13 +2304,22 @@ var require_dispatcher_base = __commonJS({
     var kOnDestroyed = Symbol("onDestroyed");
     var kOnClosed = Symbol("onClosed");
     var kInterceptedDispatch = Symbol("Intercepted Dispatch");
+    var kWebSocketOptions = Symbol("webSocketOptions");
     var DispatcherBase = class extends Dispatcher {
-      constructor() {
+      constructor(opts) {
         super();
         this[kDestroyed] = false;
         this[kOnDestroyed] = null;
         this[kClosed] = false;
         this[kOnClosed] = [];
+        this[kWebSocketOptions] = opts?.webSocket ?? {};
+      }
+      get webSocketOptions() {
+        return {
+          maxFragments: this[kWebSocketOptions].maxFragments ?? 131072,
+          maxPayloadSize: this[kWebSocketOptions].maxPayloadSize ??
+            128 * 1024 * 1024,
+        };
       }
       get destroyed() {
         return this[kDestroyed];
@@ -2423,9 +2462,9 @@ var require_dispatcher_base = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/util/timers.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/util/timers.js
 var require_timers = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/util/timers.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/util/timers.js"(
     exports,
     module,
   ) {
@@ -2532,9 +2571,9 @@ var require_timers = __commonJS({
        * before the specified function or code is executed.
        * @param {*} arg
        */
-      constructor(callback, delay, arg) {
+      constructor(callback, delay2, arg) {
         this._onTimeout = callback;
-        this._idleTimeout = delay;
+        this._idleTimeout = delay2;
         this._timerArg = arg;
         this.refresh();
       }
@@ -2579,10 +2618,10 @@ var require_timers = __commonJS({
        * when the timer expires.
        * @returns {NodeJS.Timeout|FastTimer}
        */
-      setTimeout(callback, delay, arg) {
-        return delay <= RESOLUTION_MS
-          ? setTimeout(callback, delay, arg)
-          : new FastTimer(callback, delay, arg);
+      setTimeout(callback, delay2, arg) {
+        return delay2 <= RESOLUTION_MS
+          ? setTimeout(callback, delay2, arg)
+          : new FastTimer(callback, delay2, arg);
       },
       /**
        * The clearTimeout method cancels an instantiated Timer previously created
@@ -2608,8 +2647,8 @@ var require_timers = __commonJS({
        * when the timer expires.
        * @returns {FastTimer}
        */
-      setFastTimeout(callback, delay, arg) {
-        return new FastTimer(callback, delay, arg);
+      setFastTimeout(callback, delay2, arg) {
+        return new FastTimer(callback, delay2, arg);
       },
       /**
        * The clearTimeout method cancels an instantiated FastTimer previously
@@ -2635,8 +2674,8 @@ var require_timers = __commonJS({
        * @deprecated
        * @param {number} [delay=0] The delay in milliseconds to add to the now value.
        */
-      tick(delay = 0) {
-        fastNow += delay - RESOLUTION_MS + 1;
+      tick(delay2 = 0) {
+        fastNow += delay2 - RESOLUTION_MS + 1;
         onTick();
         onTick();
       },
@@ -2662,9 +2701,9 @@ var require_timers = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/core/connect.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/core/connect.js
 var require_connect = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/core/connect.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/core/connect.js"(
     exports,
     module,
   ) {
@@ -2898,9 +2937,9 @@ var require_connect = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/llhttp/utils.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/llhttp/utils.js
 var require_utils = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/llhttp/utils.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/llhttp/utils.js"(
     exports,
   ) {
     "use strict";
@@ -2922,9 +2961,9 @@ var require_utils = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/llhttp/constants.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/llhttp/constants.js
 var require_constants2 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/llhttp/constants.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/llhttp/constants.js"(
     exports,
   ) {
     "use strict";
@@ -3323,9 +3362,9 @@ var require_constants2 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/llhttp/llhttp-wasm.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/llhttp/llhttp-wasm.js
 var require_llhttp_wasm = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/llhttp/llhttp-wasm.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/llhttp/llhttp-wasm.js"(
     exports,
     module,
   ) {
@@ -3338,9 +3377,9 @@ var require_llhttp_wasm = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/llhttp/llhttp_simd-wasm.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/llhttp/llhttp_simd-wasm.js
 var require_llhttp_simd_wasm = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/llhttp/llhttp_simd-wasm.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/llhttp/llhttp_simd-wasm.js"(
     exports,
     module,
   ) {
@@ -3353,9 +3392,9 @@ var require_llhttp_simd_wasm = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/constants.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/constants.js
 var require_constants3 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/constants.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/constants.js"(
     exports,
     module,
   ) {
@@ -3611,9 +3650,9 @@ var require_constants3 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/global.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/global.js
 var require_global = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/global.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/global.js"(
     exports,
     module,
   ) {
@@ -3652,15 +3691,15 @@ var require_global = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/data-url.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/data-url.js
 var require_data_url = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/data-url.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/data-url.js"(
     exports,
     module,
   ) {
     "use strict";
     var assert = __require("node:assert");
-    var encoder = new TextEncoder();
+    var encoder2 = new TextEncoder();
     var HTTP_TOKEN_CODEPOINTS = /^[!#$%&'*+\-.^_|~A-Za-z0-9]+$/;
     var HTTP_WHITESPACE_REGEX = /[\u000A\u000D\u0009\u0020]/;
     var ASCII_WHITESPACE_REPLACE_REGEX = /[\u0009\u000A\u000C\u000D\u0020]/g;
@@ -3729,16 +3768,16 @@ var require_data_url = __commonJS({
     }
     function collectASequenceOfCodePointsFast(char, input, position) {
       const idx = input.indexOf(char, position.position);
-      const start = position.position;
+      const start2 = position.position;
       if (idx === -1) {
         position.position = input.length;
-        return input.slice(start);
+        return input.slice(start2);
       }
       position.position = idx;
-      return input.slice(start, position.position);
+      return input.slice(start2, position.position);
     }
     function stringPercentDecode(input) {
-      const bytes = encoder.encode(input);
+      const bytes = encoder2.encode(input);
       return percentDecode(bytes);
     }
     function isHexCharByte(byte) {
@@ -4027,9 +4066,9 @@ var require_data_url = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/webidl.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/webidl.js
 var require_webidl = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/webidl.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/webidl.js"(
     exports,
     module,
   ) {
@@ -4526,9 +4565,9 @@ var require_webidl = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/util.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/util.js
 var require_util2 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/util.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/util.js"(
     exports,
     module,
   ) {
@@ -5460,7 +5499,7 @@ var require_util2 = __commonJS({
       }
       return gettingDecodingSplitting(value);
     }
-    var textDecoder = new TextDecoder();
+    var textDecoder2 = new TextDecoder();
     function utf8DecodeBytes(buffer) {
       if (buffer.length === 0) {
         return "";
@@ -5468,7 +5507,7 @@ var require_util2 = __commonJS({
       if (buffer[0] === 239 && buffer[1] === 187 && buffer[2] === 191) {
         buffer = buffer.subarray(3);
       }
-      const output = textDecoder.decode(buffer);
+      const output = textDecoder2.decode(buffer);
       return output;
     }
     var EnvironmentSettingsObjectBase = class {
@@ -5540,9 +5579,9 @@ var require_util2 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/symbols.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/symbols.js
 var require_symbols2 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/symbols.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/symbols.js"(
     exports,
     module,
   ) {
@@ -5557,9 +5596,9 @@ var require_symbols2 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/file.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/file.js
 var require_file = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/file.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/file.js"(
     exports,
     module,
   ) {
@@ -5630,9 +5669,9 @@ var require_file = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/formdata.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/formdata.js
 var require_formdata = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/formdata.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/formdata.js"(
     exports,
     module,
   ) {
@@ -5829,9 +5868,9 @@ var require_formdata = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/formdata-parser.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/formdata-parser.js
 var require_formdata_parser = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/formdata-parser.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/formdata-parser.js"(
     exports,
     module,
   ) {
@@ -6109,11 +6148,11 @@ var require_formdata_parser = __commonJS({
       return name;
     }
     function collectASequenceOfBytes(condition, input, position) {
-      let start = position.position;
-      while (start < input.length && condition(input[start])) {
-        ++start;
+      let start2 = position.position;
+      while (start2 < input.length && condition(input[start2])) {
+        ++start2;
       }
-      return input.subarray(position.position, position.position = start);
+      return input.subarray(position.position, position.position = start2);
     }
     function removeChars(buf, leading, trailing, predicate) {
       let lead = 0;
@@ -6128,12 +6167,12 @@ var require_formdata_parser = __commonJS({
         ? buf
         : buf.subarray(lead, trail + 1);
     }
-    function bufferStartsWith(buffer, start, position) {
-      if (buffer.length < start.length) {
+    function bufferStartsWith(buffer, start2, position) {
+      if (buffer.length < start2.length) {
         return false;
       }
-      for (let i = 0; i < start.length; i++) {
-        if (start[i] !== buffer[position.position + i]) {
+      for (let i = 0; i < start2.length; i++) {
+        if (start2[i] !== buffer[position.position + i]) {
           return false;
         }
       }
@@ -6146,9 +6185,9 @@ var require_formdata_parser = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/body.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/body.js
 var require_body = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/body.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/body.js"(
     exports,
     module,
   ) {
@@ -6504,9 +6543,9 @@ Content-Type: ${value.type || "application/octet-stream"}\r
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/client-h1.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/client-h1.js
 var require_client_h1 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/client-h1.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/client-h1.js"(
     exports,
     module,
   ) {
@@ -6519,6 +6558,7 @@ var require_client_h1 = __commonJS({
       RequestContentLengthMismatchError,
       ResponseContentLengthMismatchError,
       RequestAbortedError,
+      InvalidArgumentError,
       HeadersTimeoutError,
       HeadersOverflowError,
       SocketError,
@@ -6565,6 +6605,9 @@ var require_client_h1 = __commonJS({
     var FastBuffer = Buffer[Symbol.species];
     var addListener = util.addListener;
     var removeAllListeners = util.removeAllListeners;
+    var kIdleSocketValidation = Symbol("kIdleSocketValidation");
+    var kIdleSocketValidationTimeout = Symbol("kIdleSocketValidationTimeout");
+    var kSocketUsed = Symbol("kSocketUsed");
     var extractBody;
     async function lazyllhttp() {
       const llhttpWasmData = process.env.JEST_WORKER_ID
@@ -6586,9 +6629,9 @@ var require_client_h1 = __commonJS({
           },
           wasm_on_status: (p, at, len) => {
             assert(currentParser.ptr === p);
-            const start = at - currentBufferPtr + currentBufferRef.byteOffset;
+            const start2 = at - currentBufferPtr + currentBufferRef.byteOffset;
             return currentParser.onStatus(
-              new FastBuffer(currentBufferRef.buffer, start, len),
+              new FastBuffer(currentBufferRef.buffer, start2, len),
             ) || 0;
           },
           wasm_on_message_begin: (p) => {
@@ -6597,16 +6640,16 @@ var require_client_h1 = __commonJS({
           },
           wasm_on_header_field: (p, at, len) => {
             assert(currentParser.ptr === p);
-            const start = at - currentBufferPtr + currentBufferRef.byteOffset;
+            const start2 = at - currentBufferPtr + currentBufferRef.byteOffset;
             return currentParser.onHeaderField(
-              new FastBuffer(currentBufferRef.buffer, start, len),
+              new FastBuffer(currentBufferRef.buffer, start2, len),
             ) || 0;
           },
           wasm_on_header_value: (p, at, len) => {
             assert(currentParser.ptr === p);
-            const start = at - currentBufferPtr + currentBufferRef.byteOffset;
+            const start2 = at - currentBufferPtr + currentBufferRef.byteOffset;
             return currentParser.onHeaderValue(
-              new FastBuffer(currentBufferRef.buffer, start, len),
+              new FastBuffer(currentBufferRef.buffer, start2, len),
             ) || 0;
           },
           wasm_on_headers_complete: (
@@ -6624,9 +6667,9 @@ var require_client_h1 = __commonJS({
           },
           wasm_on_body: (p, at, len) => {
             assert(currentParser.ptr === p);
-            const start = at - currentBufferPtr + currentBufferRef.byteOffset;
+            const start2 = at - currentBufferPtr + currentBufferRef.byteOffset;
             return currentParser.onBody(
-              new FastBuffer(currentBufferRef.buffer, start, len),
+              new FastBuffer(currentBufferRef.buffer, start2, len),
             ) || 0;
           },
           wasm_on_message_complete: (p) => {
@@ -6676,32 +6719,32 @@ var require_client_h1 = __commonJS({
         this.connection = "";
         this.maxResponseSize = client[kMaxResponseSize];
       }
-      setTimeout(delay, type) {
+      setTimeout(delay2, type) {
         if (
-          delay !== this.timeoutValue ||
+          delay2 !== this.timeoutValue ||
           type & USE_FAST_TIMER ^ this.timeoutType & USE_FAST_TIMER
         ) {
           if (this.timeout) {
             timers.clearTimeout(this.timeout);
             this.timeout = null;
           }
-          if (delay) {
+          if (delay2) {
             if (type & USE_FAST_TIMER) {
               this.timeout = timers.setFastTimeout(
                 onParserTimeout,
-                delay,
+                delay2,
                 new WeakRef(this),
               );
             } else {
               this.timeout = setTimeout(
                 onParserTimeout,
-                delay,
+                delay2,
                 new WeakRef(this),
               );
               this.timeout.unref();
             }
           }
-          this.timeoutValue = delay;
+          this.timeoutValue = delay2;
         } else if (this.timeout) {
           if (this.timeout.refresh) {
             this.timeout.refresh();
@@ -6770,28 +6813,58 @@ var require_client_h1 = __commonJS({
           }
           const offset = llhttp.llhttp_get_error_pos(this.ptr) -
             currentBufferPtr;
-          if (ret === constants3.ERROR.PAUSED_UPGRADE) {
-            this.onUpgrade(data.slice(offset));
-          } else if (ret === constants3.ERROR.PAUSED) {
-            this.paused = true;
-            socket.unshift(data.slice(offset));
-          } else if (ret !== constants3.ERROR.OK) {
-            const ptr = llhttp.llhttp_get_error_reason(this.ptr);
-            let message = "";
-            if (ptr) {
-              const len = new Uint8Array(llhttp.memory.buffer, ptr).indexOf(0);
-              message = "Response does not match the HTTP/1.1 protocol (" +
-                Buffer.from(llhttp.memory.buffer, ptr, len).toString() + ")";
+          if (ret !== constants3.ERROR.OK) {
+            const body = data.subarray(offset);
+            if (ret === constants3.ERROR.PAUSED_UPGRADE) {
+              this.onUpgrade(body);
+            } else if (ret === constants3.ERROR.PAUSED) {
+              this.paused = true;
+              socket.unshift(body);
+            } else {
+              throw this.createError(ret, body);
             }
-            throw new HTTPParserError(
-              message,
-              constants3.ERROR[ret],
-              data.slice(offset),
-            );
           }
         } catch (err) {
           util.destroy(socket, err);
         }
+      }
+      finish() {
+        assert(currentParser === null);
+        assert(this.ptr != null);
+        assert(!this.paused);
+        const { llhttp } = this;
+        let ret;
+        try {
+          currentParser = this;
+          ret = llhttp.llhttp_finish(this.ptr);
+        } finally {
+          currentParser = null;
+        }
+        if (ret === constants3.ERROR.OK) {
+          return null;
+        }
+        if (
+          ret === constants3.ERROR.PAUSED ||
+          ret === constants3.ERROR.PAUSED_UPGRADE
+        ) {
+          this.paused = true;
+          return null;
+        }
+        return this.createError(ret, EMPTY_BUF);
+      }
+      createError(ret, data) {
+        const { llhttp, contentLength, bytesRead } = this;
+        if (contentLength && bytesRead !== parseInt(contentLength, 10)) {
+          return new ResponseContentLengthMismatchError();
+        }
+        const ptr = llhttp.llhttp_get_error_reason(this.ptr);
+        let message = "";
+        if (ptr) {
+          const len = new Uint8Array(llhttp.memory.buffer, ptr).indexOf(0);
+          message = "Response does not match the HTTP/1.1 protocol (" +
+            Buffer.from(llhttp.memory.buffer, ptr, len).toString() + ")";
+        }
+        return new HTTPParserError(message, constants3.ERROR[ret], data);
       }
       destroy() {
         assert(this.ptr != null);
@@ -6810,6 +6883,13 @@ var require_client_h1 = __commonJS({
       onMessageBegin() {
         const { socket, client } = this;
         if (socket.destroyed) {
+          return -1;
+        }
+        if (client[kRunning] === 0) {
+          util.destroy(
+            socket,
+            new SocketError("bad response", util.getSocketInfo(socket)),
+          );
           return -1;
         }
         const request = client[kQueue][client[kRunningIdx]];
@@ -6900,6 +6980,13 @@ var require_client_h1 = __commonJS({
       onHeadersComplete(statusCode, upgrade, shouldKeepAlive) {
         const { client, socket, headers, statusText } = this;
         if (socket.destroyed) {
+          return -1;
+        }
+        if (client[kRunning] === 0) {
+          util.destroy(
+            socket,
+            new SocketError("bad response", util.getSocketInfo(socket)),
+          );
           return -1;
         }
         const request = client[kQueue][client[kRunningIdx]];
@@ -7054,6 +7141,7 @@ var require_client_h1 = __commonJS({
         }
         request.onComplete(headers);
         client[kQueue][client[kRunningIdx]++] = null;
+        socket[kSocketUsed] = true;
         if (socket[kWriting]) {
           assert(client[kRunning] === 0);
           util.destroy(socket, new InformationalError("reset"));
@@ -7099,6 +7187,9 @@ var require_client_h1 = __commonJS({
       socket[kWriting] = false;
       socket[kReset] = false;
       socket[kBlocking] = false;
+      socket[kIdleSocketValidation] = 0;
+      socket[kIdleSocketValidationTimeout] = null;
+      socket[kSocketUsed] = false;
       socket[kParser] = new Parser(client, socket, llhttpInstance);
       addListener(socket, "error", function (err) {
         assert(err.code !== "ERR_TLS_CERT_ALTNAME_INVALID");
@@ -7107,7 +7198,11 @@ var require_client_h1 = __commonJS({
           err.code === "ECONNRESET" && parser.statusCode &&
           !parser.shouldKeepAlive
         ) {
-          parser.onMessageComplete();
+          const parserErr = parser.finish();
+          if (parserErr) {
+            this[kError] = parserErr;
+            this[kClient][kOnError](parserErr);
+          }
           return;
         }
         this[kError] = err;
@@ -7122,7 +7217,10 @@ var require_client_h1 = __commonJS({
       addListener(socket, "end", function () {
         const parser = this[kParser];
         if (parser.statusCode && !parser.shouldKeepAlive) {
-          parser.onMessageComplete();
+          const parserErr = parser.finish();
+          if (parserErr) {
+            util.destroy(this, parserErr);
+          }
           return;
         }
         util.destroy(
@@ -7133,9 +7231,10 @@ var require_client_h1 = __commonJS({
       addListener(socket, "close", function () {
         const client2 = this[kClient];
         const parser = this[kParser];
+        clearIdleSocketValidation(this);
         if (parser) {
           if (!this[kError] && parser.statusCode && !parser.shouldKeepAlive) {
-            parser.onMessageComplete();
+            this[kError] = parser.finish() || this[kError];
           }
           this[kParser].destroy();
           this[kParser] = null;
@@ -7187,7 +7286,10 @@ var require_client_h1 = __commonJS({
           return socket.destroyed;
         },
         busy(request) {
-          if (socket[kWriting] || socket[kReset] || socket[kBlocking]) {
+          if (
+            socket[kWriting] || socket[kReset] || socket[kBlocking] ||
+            socket[kIdleSocketValidation] === 1
+          ) {
             return true;
           }
           if (request) {
@@ -7213,6 +7315,24 @@ var require_client_h1 = __commonJS({
         },
       };
     }
+    function clearIdleSocketValidation(socket) {
+      if (socket[kIdleSocketValidationTimeout]) {
+        clearTimeout(socket[kIdleSocketValidationTimeout]);
+        socket[kIdleSocketValidationTimeout] = null;
+      }
+      socket[kIdleSocketValidation] = 0;
+    }
+    function scheduleIdleSocketValidation(client, socket) {
+      socket[kIdleSocketValidation] = 1;
+      socket[kIdleSocketValidationTimeout] = setTimeout(() => {
+        socket[kIdleSocketValidationTimeout] = null;
+        socket[kIdleSocketValidation] = 2;
+        if (client[kSocket] === socket && !socket.destroyed) {
+          client[kResume]();
+        }
+      }, 0);
+      socket[kIdleSocketValidationTimeout].unref?.();
+    }
     function resumeH1(client) {
       const socket = client[kSocket];
       if (socket && !socket.destroyed) {
@@ -7224,6 +7344,31 @@ var require_client_h1 = __commonJS({
         } else if (socket[kNoRef] && socket.ref) {
           socket.ref();
           socket[kNoRef] = false;
+        }
+        if (
+          client[kRunning] === 0 && client[kPending] > 0 && socket[kSocketUsed]
+        ) {
+          if (socket[kIdleSocketValidation] === 0) {
+            scheduleIdleSocketValidation(client, socket);
+            socket[kParser].readMore();
+            if (socket.destroyed) {
+              return;
+            }
+            return;
+          }
+          if (socket[kIdleSocketValidation] === 1) {
+            socket[kParser].readMore();
+            if (socket.destroyed) {
+              return;
+            }
+            return;
+          }
+        }
+        if (client[kRunning] === 0) {
+          socket[kParser].readMore();
+          if (socket.destroyed) {
+            return;
+          }
         }
         if (client[kSize] === 0) {
           if (socket[kParser].timeoutType !== TIMEOUT_KEEP_ALIVE) {
@@ -7263,10 +7408,20 @@ var require_client_h1 = __commonJS({
         }
         body = bodyStream.stream;
         contentLength = bodyStream.length;
-      } else if (
-        util.isBlobLike(body) && request.contentType == null && body.type
-      ) {
-        headers.push("content-type", body.type);
+      } else if (util.isBlobLike(body) && request.contentType == null) {
+        const contentType = body.type;
+        if (contentType) {
+          const contentTypeValue = `${contentType}`;
+          if (!util.isValidHeaderValue(contentTypeValue)) {
+            util.errorRequest(
+              client,
+              request,
+              new InvalidArgumentError("invalid content-type header"),
+            );
+            return false;
+          }
+          headers.push("content-type", contentTypeValue);
+        }
       }
       if (body && typeof body.read === "function") {
         body.read(0);
@@ -7295,6 +7450,7 @@ var require_client_h1 = __commonJS({
         process.emitWarning(new RequestContentLengthMismatchError());
       }
       const socket = client[kSocket];
+      clearIdleSocketValidation(socket);
       const abort = (err) => {
         if (request.aborted || request.completed) {
           return;
@@ -7839,9 +7995,9 @@ ${len.toString(16)}\r
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/client-h2.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/client-h2.js
 var require_client_h2 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/client-h2.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/client-h2.js"(
     exports,
     module,
   ) {
@@ -8488,9 +8644,9 @@ var require_client_h2 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/handler/redirect-handler.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/handler/redirect-handler.js
 var require_redirect_handler = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/handler/redirect-handler.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/handler/redirect-handler.js"(
     exports,
     module,
   ) {
@@ -8701,9 +8857,9 @@ var require_redirect_handler = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/interceptor/redirect-interceptor.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/interceptor/redirect-interceptor.js
 var require_redirect_interceptor = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/interceptor/redirect-interceptor.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/interceptor/redirect-interceptor.js"(
     exports,
     module,
   ) {
@@ -8736,9 +8892,9 @@ var require_redirect_interceptor = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/client.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/client.js
 var require_client = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/client.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/client.js"(
     exports,
     module,
   ) {
@@ -8839,8 +8995,11 @@ var require_client = __commonJS({
         // h2
         maxConcurrentStreams,
         allowH2,
+        webSocket,
       } = {}) {
-        super();
+        super({
+          webSocket,
+        });
         if (keepAlive !== void 0) {
           throw new InvalidArgumentError(
             "unsupported keepAlive, use pipelining=0 instead",
@@ -9355,9 +9514,9 @@ var require_client = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/fixed-queue.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/fixed-queue.js
 var require_fixed_queue = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/fixed-queue.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/fixed-queue.js"(
     exports,
     module,
   ) {
@@ -9414,9 +9573,9 @@ var require_fixed_queue = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/pool-stats.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/pool-stats.js
 var require_pool_stats = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/pool-stats.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/pool-stats.js"(
     exports,
     module,
   ) {
@@ -9450,9 +9609,9 @@ var require_pool_stats = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/pool-base.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/pool-base.js
 var require_pool_base = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/pool-base.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/pool-base.js"(
     exports,
     module,
   ) {
@@ -9486,8 +9645,8 @@ var require_pool_base = __commonJS({
     var kRemoveClient = Symbol("remove client");
     var kStats = Symbol("stats");
     var PoolBase = class extends DispatcherBase {
-      constructor() {
-        super();
+      constructor(opts) {
+        super(opts);
         this[kQueue] = new FixedQueue();
         this[kClients] = [];
         this[kQueued] = 0;
@@ -9648,9 +9807,9 @@ var require_pool_base = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/pool.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/pool.js
 var require_pool = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/pool.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/pool.js"(
     exports,
     module,
   ) {
@@ -9685,7 +9844,6 @@ var require_pool = __commonJS({
           ...options
         } = {},
       ) {
-        super();
         if (
           connections != null &&
           (!Number.isFinite(connections) || connections < 0)
@@ -9719,6 +9877,7 @@ var require_pool = __commonJS({
             ...connect,
           });
         }
+        super(options);
         this[kInterceptors] =
           options.interceptors?.Pool && Array.isArray(options.interceptors.Pool)
             ? options.interceptors.Pool
@@ -9762,9 +9921,9 @@ var require_pool = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/balanced-pool.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/balanced-pool.js
 var require_balanced_pool = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/balanced-pool.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/balanced-pool.js"(
     exports,
     module,
   ) {
@@ -9938,9 +10097,9 @@ var require_balanced_pool = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/agent.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/agent.js
 var require_agent = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/agent.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/agent.js"(
     exports,
     module,
   ) {
@@ -9970,7 +10129,6 @@ var require_agent = __commonJS({
         { factory = defaultFactory, maxRedirections = 0, connect, ...options } =
           {},
       ) {
-        super();
         if (typeof factory !== "function") {
           throw new InvalidArgumentError("factory must be a function.");
         }
@@ -9987,6 +10145,7 @@ var require_agent = __commonJS({
             "maxRedirections must be a positive number",
           );
         }
+        super(options);
         if (connect && typeof connect !== "function") {
           connect = {
             ...connect,
@@ -10090,9 +10249,9 @@ var require_agent = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/proxy-agent.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/proxy-agent.js
 var require_proxy_agent = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/proxy-agent.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/proxy-agent.js"(
     exports,
     module,
   ) {
@@ -10370,9 +10529,9 @@ var require_proxy_agent = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/env-http-proxy-agent.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/env-http-proxy-agent.js
 var require_env_http_proxy_agent = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/env-http-proxy-agent.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/env-http-proxy-agent.js"(
     exports,
     module,
   ) {
@@ -10529,9 +10688,9 @@ var require_env_http_proxy_agent = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/handler/retry-handler.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/handler/retry-handler.js
 var require_retry_handler = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/handler/retry-handler.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/handler/retry-handler.js"(
     exports,
     module,
   ) {
@@ -10544,6 +10703,31 @@ var require_retry_handler = __commonJS({
     function calculateRetryAfterHeader(retryAfter) {
       const current = Date.now();
       return new Date(retryAfter).getTime() - current;
+    }
+    function validatePartialResponseContentLength(
+      headers,
+      range,
+      statusCode,
+      retryCount,
+    ) {
+      const contentLength = headers["content-length"];
+      if (contentLength == null) {
+        return null;
+      }
+      if (!Number.isFinite(range.start) || !Number.isFinite(range.end)) {
+        return null;
+      }
+      const length = Number(contentLength);
+      const expectedLength = range.end - range.start + 1;
+      if (!Number.isFinite(length) || length !== expectedLength) {
+        return new RequestRetryError("Content-Length mismatch", statusCode, {
+          headers,
+          data: {
+            count: retryCount,
+          },
+        });
+      }
+      return null;
     }
     var RetryHandler = class _RetryHandler {
       constructor(opts, handlers) {
@@ -10750,8 +10934,18 @@ var require_retry_handler = __commonJS({
             );
             return false;
           }
-          const { start, size, end = size - 1 } = contentRange;
-          assert(this.start === start, "content-range mismatch");
+          const contentLengthError = validatePartialResponseContentLength(
+            headers,
+            contentRange,
+            statusCode,
+            this.retryCount,
+          );
+          if (contentLengthError != null) {
+            this.abort(contentLengthError);
+            return false;
+          }
+          const { start: start2, size, end = size - 1 } = contentRange;
+          assert(this.start === start2, "content-range mismatch");
           assert(
             this.end == null || this.end === end,
             "content-range mismatch",
@@ -10770,16 +10964,26 @@ var require_retry_handler = __commonJS({
                 statusMessage,
               );
             }
-            const { start, size, end = size - 1 } = range;
+            const contentLengthError = validatePartialResponseContentLength(
+              headers,
+              range,
+              statusCode,
+              this.retryCount,
+            );
+            if (contentLengthError != null) {
+              this.abort(contentLengthError);
+              return false;
+            }
+            const { start: start2, size, end = size - 1 } = range;
             assert(
-              start != null && Number.isFinite(start),
+              start2 != null && Number.isFinite(start2),
               "content-range mismatch",
             );
             assert(
               end != null && Number.isFinite(end),
               "invalid content-length",
             );
-            this.start = start;
+            this.start = start2;
             this.end = end;
           }
           if (this.end == null) {
@@ -10871,9 +11075,9 @@ var require_retry_handler = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/retry-agent.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/retry-agent.js
 var require_retry_agent = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/dispatcher/retry-agent.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/dispatcher/retry-agent.js"(
     exports,
     module,
   ) {
@@ -10909,9 +11113,9 @@ var require_retry_agent = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/readable.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/readable.js
 var require_readable = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/readable.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/readable.js"(
     exports,
     module,
   ) {
@@ -11125,9 +11329,9 @@ var require_readable = __commonJS({
       }
       const { _readableState: state } = consume2.stream;
       if (state.bufferIndex) {
-        const start = state.bufferIndex;
+        const start2 = state.bufferIndex;
         const end = state.buffer.length;
-        for (let n = start; n < end; n++) {
+        for (let n = start2; n < end; n++) {
           consumePush(consume2, state.buffer[n]);
         }
       } else {
@@ -11154,12 +11358,12 @@ var require_readable = __commonJS({
         ? chunks[0]
         : Buffer.concat(chunks, length);
       const bufferLength = buffer.length;
-      const start =
+      const start2 =
         bufferLength > 2 && buffer[0] === 239 && buffer[1] === 187 &&
           buffer[2] === 191
           ? 3
           : 0;
-      return buffer.utf8Slice(start, bufferLength);
+      return buffer.utf8Slice(start2, bufferLength);
     }
     function chunksConcat(chunks, length) {
       if (chunks.length === 0 || length === 0) {
@@ -11227,9 +11431,9 @@ var require_readable = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/util.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/util.js
 var require_util3 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/util.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/util.js"(
     exports,
     module,
   ) {
@@ -11309,9 +11513,9 @@ var require_util3 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/api-request.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/api-request.js
 var require_api_request = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/api-request.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/api-request.js"(
     exports,
     module,
   ) {
@@ -11543,9 +11747,9 @@ var require_api_request = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/abort-signal.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/abort-signal.js
 var require_abort_signal = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/abort-signal.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/abort-signal.js"(
     exports,
     module,
   ) {
@@ -11597,9 +11801,9 @@ var require_abort_signal = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/api-stream.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/api-stream.js
 var require_api_stream = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/api-stream.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/api-stream.js"(
     exports,
     module,
   ) {
@@ -11818,9 +12022,9 @@ var require_api_stream = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/api-pipeline.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/api-pipeline.js
 var require_api_pipeline = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/api-pipeline.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/api-pipeline.js"(
     exports,
     module,
   ) {
@@ -12033,9 +12237,9 @@ var require_api_pipeline = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/api-upgrade.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/api-upgrade.js
 var require_api_upgrade = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/api-upgrade.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/api-upgrade.js"(
     exports,
     module,
   ) {
@@ -12141,9 +12345,9 @@ var require_api_upgrade = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/api-connect.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/api-connect.js
 var require_api_connect = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/api-connect.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/api-connect.js"(
     exports,
     module,
   ) {
@@ -12250,9 +12454,9 @@ var require_api_connect = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/index.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/index.js
 var require_api = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/api/index.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/api/index.js"(
     exports,
     module,
   ) {
@@ -12265,9 +12469,9 @@ var require_api = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/mock-errors.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/mock-errors.js
 var require_mock_errors = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/mock-errors.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/mock-errors.js"(
     exports,
     module,
   ) {
@@ -12296,9 +12500,9 @@ var require_mock_errors = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/mock-symbols.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/mock-symbols.js
 var require_mock_symbols = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/mock-symbols.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/mock-symbols.js"(
     exports,
     module,
   ) {
@@ -12327,9 +12531,9 @@ var require_mock_symbols = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/mock-utils.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/mock-utils.js
 var require_mock_utils = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/mock-utils.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/mock-utils.js"(
     exports,
     module,
   ) {
@@ -12584,7 +12788,7 @@ var require_mock_utils = __commonJS({
       }
       const {
         data: { statusCode, data, headers, trailers, error: error2 },
-        delay,
+        delay: delay2,
         persist,
       } = mockDispatch2;
       const { timesInvoked, times } = mockDispatch2;
@@ -12595,10 +12799,10 @@ var require_mock_utils = __commonJS({
         handler.onError(error2);
         return true;
       }
-      if (typeof delay === "number" && delay > 0) {
+      if (typeof delay2 === "number" && delay2 > 0) {
         setTimeout(() => {
           handleReply(this[kDispatches]);
-        }, delay);
+        }, delay2);
       } else {
         handleReply(this[kDispatches]);
       }
@@ -12704,9 +12908,9 @@ var require_mock_utils = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/mock-interceptor.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/mock-interceptor.js
 var require_mock_interceptor = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/mock-interceptor.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/mock-interceptor.js"(
     exports,
     module,
   ) {
@@ -12918,9 +13122,9 @@ var require_mock_interceptor = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/mock-client.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/mock-client.js
 var require_mock_client = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/mock-client.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/mock-client.js"(
     exports,
     module,
   ) {
@@ -12976,9 +13180,9 @@ var require_mock_client = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/mock-pool.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/mock-pool.js
 var require_mock_pool = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/mock-pool.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/mock-pool.js"(
     exports,
     module,
   ) {
@@ -13034,9 +13238,9 @@ var require_mock_pool = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/pluralizer.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/pluralizer.js
 var require_pluralizer = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/pluralizer.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/pluralizer.js"(
     exports,
     module,
   ) {
@@ -13072,9 +13276,9 @@ var require_pluralizer = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/pending-interceptors-formatter.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/pending-interceptors-formatter.js
 var require_pending_interceptors_formatter = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/pending-interceptors-formatter.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/pending-interceptors-formatter.js"(
     exports,
     module,
   ) {
@@ -13124,9 +13328,9 @@ var require_pending_interceptors_formatter = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/mock-agent.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/mock-agent.js
 var require_mock_agent = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/mock/mock-agent.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/mock/mock-agent.js"(
     exports,
     module,
   ) {
@@ -13288,9 +13492,9 @@ ${pendingInterceptorsFormatter.format(pending)}
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/global.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/global.js
 var require_global2 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/global.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/global.js"(
     exports,
     module,
   ) {
@@ -13322,9 +13526,9 @@ var require_global2 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/handler/decorator-handler.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/handler/decorator-handler.js
 var require_decorator_handler = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/handler/decorator-handler.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/handler/decorator-handler.js"(
     exports,
     module,
   ) {
@@ -13365,9 +13569,9 @@ var require_decorator_handler = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/interceptor/redirect.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/interceptor/redirect.js
 var require_redirect = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/interceptor/redirect.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/interceptor/redirect.js"(
     exports,
     module,
   ) {
@@ -13395,9 +13599,9 @@ var require_redirect = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/interceptor/retry.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/interceptor/retry.js
 var require_retry = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/interceptor/retry.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/interceptor/retry.js"(
     exports,
     module,
   ) {
@@ -13425,9 +13629,9 @@ var require_retry = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/interceptor/dump.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/interceptor/dump.js
 var require_dump = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/interceptor/dump.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/interceptor/dump.js"(
     exports,
     module,
   ) {
@@ -13527,9 +13731,9 @@ var require_dump = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/interceptor/dns.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/interceptor/dns.js
 var require_dns = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/interceptor/dns.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/interceptor/dns.js"(
     exports,
     module,
   ) {
@@ -13852,9 +14056,9 @@ var require_dns = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/headers.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/headers.js
 var require_headers = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/headers.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/headers.js"(
     exports,
     module,
   ) {
@@ -14368,9 +14572,9 @@ var require_headers = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/response.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/response.js
 var require_response = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/response.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/response.js"(
     exports,
     module,
   ) {
@@ -14828,9 +15032,9 @@ var require_response = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/dispatcher-weakref.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/dispatcher-weakref.js
 var require_dispatcher_weakref = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/dispatcher-weakref.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/dispatcher-weakref.js"(
     exports,
     module,
   ) {
@@ -14880,9 +15084,9 @@ var require_dispatcher_weakref = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/request.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/request.js
 var require_request2 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/request.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/request.js"(
     exports,
     module,
   ) {
@@ -15649,9 +15853,9 @@ var require_request2 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/index.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/index.js
 var require_fetch = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fetch/index.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fetch/index.js"(
     exports,
     module,
   ) {
@@ -16950,9 +17154,9 @@ var require_fetch = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fileapi/symbols.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fileapi/symbols.js
 var require_symbols3 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fileapi/symbols.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fileapi/symbols.js"(
     exports,
     module,
   ) {
@@ -16970,9 +17174,9 @@ var require_symbols3 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fileapi/progressevent.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fileapi/progressevent.js
 var require_progressevent = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fileapi/progressevent.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fileapi/progressevent.js"(
     exports,
     module,
   ) {
@@ -17047,9 +17251,9 @@ var require_progressevent = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fileapi/encoding.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fileapi/encoding.js
 var require_encoding = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fileapi/encoding.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fileapi/encoding.js"(
     exports,
     module,
   ) {
@@ -17336,9 +17540,9 @@ var require_encoding = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fileapi/util.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fileapi/util.js
 var require_util4 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fileapi/util.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fileapi/util.js"(
     exports,
     module,
   ) {
@@ -17470,7 +17674,7 @@ var require_util4 = __commonJS({
           if (encoding === "failure") {
             encoding = "UTF-8";
           }
-          return decode(bytes, encoding);
+          return decode4(bytes, encoding);
         }
         case "ArrayBuffer": {
           const sequence = combineByteSequences(bytes);
@@ -17487,7 +17691,7 @@ var require_util4 = __commonJS({
         }
       }
     }
-    function decode(ioQueue, encoding) {
+    function decode4(ioQueue, encoding) {
       const bytes = combineByteSequences(ioQueue);
       const BOMEncoding = BOMSniffing(bytes);
       let slice = 0;
@@ -17528,9 +17732,9 @@ var require_util4 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fileapi/filereader.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fileapi/filereader.js
 var require_filereader = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/fileapi/filereader.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/fileapi/filereader.js"(
     exports,
     module,
   ) {
@@ -17801,9 +18005,9 @@ var require_filereader = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/cache/symbols.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/cache/symbols.js
 var require_symbols4 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/cache/symbols.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/cache/symbols.js"(
     exports,
     module,
   ) {
@@ -17814,9 +18018,9 @@ var require_symbols4 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/cache/util.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/cache/util.js
 var require_util5 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/cache/util.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/cache/util.js"(
     exports,
     module,
   ) {
@@ -17847,9 +18051,9 @@ var require_util5 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/cache/cache.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/cache/cache.js
 var require_cache = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/cache/cache.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/cache/cache.js"(
     exports,
     module,
   ) {
@@ -18470,9 +18674,9 @@ var require_cache = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/cache/cachestorage.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/cache/cachestorage.js
 var require_cachestorage = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/cache/cachestorage.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/cache/cachestorage.js"(
     exports,
     module,
   ) {
@@ -18585,9 +18789,9 @@ var require_cachestorage = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/cookies/constants.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/cookies/constants.js
 var require_constants4 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/cookies/constants.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/cookies/constants.js"(
     exports,
     module,
   ) {
@@ -18601,9 +18805,9 @@ var require_constants4 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/cookies/util.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/cookies/util.js
 var require_util6 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/cookies/util.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/cookies/util.js"(
     exports,
     module,
   ) {
@@ -18676,17 +18880,49 @@ var require_util6 = __commonJS({
         const code = path6.charCodeAt(i);
         if (
           code < 32 || // exclude CTLs (0-31)
-          code === 127 || // DEL
+          code > 126 || // exclude DEL and non-ascii
           code === 59
         ) {
           throw new Error("Invalid cookie path");
         }
       }
     }
+    function isLetterOrDigit(code) {
+      return code >= 48 && code <= 57 || // 0-9
+        code >= 65 && code <= 90 || // A-Z
+        code >= 97 && code <= 122;
+    }
     function validateCookieDomain(domain) {
-      if (
-        domain.startsWith("-") || domain.endsWith(".") || domain.endsWith("-")
-      ) {
+      if (domain === " ") {
+        return;
+      }
+      if (domain.length > 255) {
+        throw new Error("Invalid cookie domain");
+      }
+      let labelLength = 0;
+      for (let i = 0; i < domain.length; ++i) {
+        const code = domain.charCodeAt(i);
+        if (code === 46) {
+          if (labelLength === 0) {
+            throw new Error("Invalid cookie domain");
+          }
+          if (domain.charCodeAt(i - 1) === 45) {
+            throw new Error("Invalid cookie domain");
+          }
+          labelLength = 0;
+          continue;
+        }
+        if (labelLength === 0 && !isLetterOrDigit(code)) {
+          throw new Error("Invalid cookie domain");
+        }
+        if (!isLetterOrDigit(code) && code !== 45) {
+          throw new Error("Invalid cookie domain");
+        }
+        if (++labelLength > 63) {
+          throw new Error("Invalid cookie domain");
+        }
+      }
+      if (labelLength === 0 || domain.charCodeAt(domain.length - 1) === 45) {
         throw new Error("Invalid cookie domain");
       }
     }
@@ -18779,7 +19015,11 @@ var require_util6 = __commonJS({
           throw new Error("Invalid unparsed");
         }
         const [key, ...value] = part.split("=");
-        out.push(`${key.trim()}=${value.join("=")}`);
+        const trimmedKey = key.trim();
+        const joinedValue = value.join("=");
+        validateCookieName(trimmedKey);
+        validateCookieValue(joinedValue);
+        out.push(`${trimmedKey}=${joinedValue}`);
       }
       return out.join("; ");
     }
@@ -18794,9 +19034,9 @@ var require_util6 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/cookies/parse.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/cookies/parse.js
 var require_parse = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/cookies/parse.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/cookies/parse.js"(
     exports,
     module,
   ) {
@@ -18921,18 +19161,14 @@ var require_parse = __commonJS({
       } else if (attributeNameLowercase === "httponly") {
         cookieAttributeList.httpOnly = true;
       } else if (attributeNameLowercase === "samesite") {
-        let enforcement = "Default";
         const attributeValueLowercase = attributeValue.toLowerCase();
-        if (attributeValueLowercase.includes("none")) {
-          enforcement = "None";
+        if (attributeValueLowercase === "none") {
+          cookieAttributeList.sameSite = "None";
+        } else if (attributeValueLowercase === "strict") {
+          cookieAttributeList.sameSite = "Strict";
+        } else if (attributeValueLowercase === "lax") {
+          cookieAttributeList.sameSite = "Lax";
         }
-        if (attributeValueLowercase.includes("strict")) {
-          enforcement = "Strict";
-        }
-        if (attributeValueLowercase.includes("lax")) {
-          enforcement = "Lax";
-        }
-        cookieAttributeList.sameSite = enforcement;
       } else {
         cookieAttributeList.unparsed ??= [];
         cookieAttributeList.unparsed.push(`${attributeName}=${attributeValue}`);
@@ -18946,9 +19182,9 @@ var require_parse = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/cookies/index.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/cookies/index.js
 var require_cookies = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/cookies/index.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/cookies/index.js"(
     exports,
     module,
   ) {
@@ -19090,9 +19326,9 @@ var require_cookies = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/events.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/events.js
 var require_events = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/events.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/events.js"(
     exports,
     module,
   ) {
@@ -19376,9 +19612,9 @@ var require_events = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/constants.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/constants.js
 var require_constants5 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/constants.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/constants.js"(
     exports,
     module,
   ) {
@@ -19436,9 +19672,9 @@ var require_constants5 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/symbols.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/symbols.js
 var require_symbols5 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/symbols.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/symbols.js"(
     exports,
     module,
   ) {
@@ -19456,9 +19692,9 @@ var require_symbols5 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/util.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/util.js
 var require_util7 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/util.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/util.js"(
     exports,
     module,
   ) {
@@ -19613,13 +19849,17 @@ var require_util7 = __commonJS({
       return extensionList;
     }
     function isValidClientWindowBits(value) {
+      if (value.length === 0) {
+        return false;
+      }
       for (let i = 0; i < value.length; i++) {
         const byte = value.charCodeAt(i);
         if (byte < 48 || byte > 57) {
           return false;
         }
       }
-      return true;
+      const num = Number.parseInt(value, 10);
+      return num >= 8 && num <= 15;
     }
     var hasIntl = typeof process.versions.icu === "string";
     var fatalDecoder = hasIntl
@@ -19656,9 +19896,9 @@ var require_util7 = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/frame.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/frame.js
 var require_frame = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/frame.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/frame.js"(
     exports,
     module,
   ) {
@@ -19745,9 +19985,9 @@ var require_frame = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/connection.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/connection.js
 var require_connection = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/connection.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/connection.js"(
     exports,
     module,
   ) {
@@ -19985,15 +20225,16 @@ var require_connection = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/permessage-deflate.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/permessage-deflate.js
 var require_permessage_deflate = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/permessage-deflate.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/permessage-deflate.js"(
     exports,
     module,
   ) {
     "use strict";
     var { createInflateRaw, Z_DEFAULT_WINDOWBITS } = __require("node:zlib");
     var { isValidClientWindowBits } = require_util7();
+    var { MessageSizeExceededError } = require_errors();
     var tail = Buffer.from([
       0,
       0,
@@ -20006,14 +20247,25 @@ var require_permessage_deflate = __commonJS({
       /** @type {import('node:zlib').InflateRaw} */
       #inflate;
       #options = {};
-      constructor(extensions) {
+      #maxPayloadSize = 0;
+      /**
+       * @param {Map<string, string>} extensions
+       */
+      constructor(extensions, options) {
         this.#options.serverNoContextTakeover = extensions.has(
           "server_no_context_takeover",
         );
         this.#options.serverMaxWindowBits = extensions.get(
           "server_max_window_bits",
         );
+        this.#maxPayloadSize = options.maxPayloadSize;
       }
+      /**
+       * Decompress a compressed payload.
+       * @param {Buffer} chunk Compressed data
+       * @param {boolean} fin Final fragment flag
+       * @param {Function} callback Callback function
+       */
       decompress(chunk, fin, callback) {
         if (!this.#inflate) {
           let windowBits = Z_DEFAULT_WINDOWBITS;
@@ -20024,14 +20276,28 @@ var require_permessage_deflate = __commonJS({
             }
             windowBits = Number.parseInt(this.#options.serverMaxWindowBits);
           }
-          this.#inflate = createInflateRaw({
-            windowBits,
-          });
+          try {
+            this.#inflate = createInflateRaw({
+              windowBits,
+            });
+          } catch (err) {
+            callback(err);
+            return;
+          }
           this.#inflate[kBuffer] = [];
           this.#inflate[kLength] = 0;
           this.#inflate.on("data", (data) => {
-            this.#inflate[kBuffer].push(data);
             this.#inflate[kLength] += data.length;
+            if (
+              this.#maxPayloadSize > 0 &&
+              this.#inflate[kLength] > this.#maxPayloadSize
+            ) {
+              callback(new MessageSizeExceededError());
+              this.#inflate.removeAllListeners();
+              this.#inflate = null;
+              return;
+            }
+            this.#inflate[kBuffer].push(data);
           });
           this.#inflate.on("error", (err) => {
             this.#inflate = null;
@@ -20043,6 +20309,9 @@ var require_permessage_deflate = __commonJS({
           this.#inflate.write(tail);
         }
         this.#inflate.flush(() => {
+          if (!this.#inflate) {
+            return;
+          }
           const full = Buffer.concat(
             this.#inflate[kBuffer],
             this.#inflate[kLength],
@@ -20059,9 +20328,9 @@ var require_permessage_deflate = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/receiver.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/receiver.js
 var require_receiver = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/receiver.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/receiver.js"(
     exports,
     module,
   ) {
@@ -20086,8 +20355,14 @@ var require_receiver = __commonJS({
     var { WebsocketFrameSend } = require_frame();
     var { closeWebSocketConnection } = require_connection();
     var { PerMessageDeflate } = require_permessage_deflate();
+    var { MessageSizeExceededError } = require_errors();
+    function failWebsocketConnectionWithCode(ws, code, reason) {
+      closeWebSocketConnection(ws, code, reason, Buffer.byteLength(reason));
+      failWebsocketConnection(ws, reason);
+    }
     var ByteParser = class extends Writable {
       #buffers = [];
+      #fragmentsBytes = 0;
       #byteOffset = 0;
       #loop = false;
       #state = parserStates.INFO;
@@ -20095,16 +20370,27 @@ var require_receiver = __commonJS({
       #fragments = [];
       /** @type {Map<string, PerMessageDeflate>} */
       #extensions;
-      constructor(ws, extensions) {
+      /** @type {number} */
+      #maxFragments;
+      /** @type {number} */
+      #maxPayloadSize;
+      /**
+       * @param {import('./websocket').WebSocket} ws
+       * @param {Map<string, string>|null} extensions
+       * @param {{ maxFragments?: number, maxPayloadSize?: number }} [options]
+       */
+      constructor(ws, extensions, options = {}) {
         super();
         this.ws = ws;
         this.#extensions = extensions == null
           ? /* @__PURE__ */ new Map()
           : extensions;
+        this.#maxFragments = options.maxFragments ?? 0;
+        this.#maxPayloadSize = options.maxPayloadSize ?? 0;
         if (this.#extensions.has("permessage-deflate")) {
           this.#extensions.set(
             "permessage-deflate",
-            new PerMessageDeflate(extensions),
+            new PerMessageDeflate(extensions, options),
           );
         }
       }
@@ -20117,6 +20403,20 @@ var require_receiver = __commonJS({
         this.#byteOffset += chunk.length;
         this.#loop = true;
         this.run(callback);
+      }
+      #validatePayloadLength() {
+        if (
+          this.#maxPayloadSize > 0 && !isControlFrame(this.#info.opcode) &&
+          this.#info.payloadLength + this.#fragmentsBytes > this.#maxPayloadSize
+        ) {
+          failWebsocketConnectionWithCode(
+            this.ws,
+            1009,
+            "Payload size exceeds maximum allowed size",
+          );
+          return false;
+        }
+        return true;
       }
       /**
        * Runs whenever a new chunk is received.
@@ -20192,6 +20492,9 @@ var require_receiver = __commonJS({
             if (payloadLength <= 125) {
               this.#info.payloadLength = payloadLength;
               this.#state = parserStates.READ_DATA;
+              if (!this.#validatePayloadLength()) {
+                return;
+              }
             } else if (payloadLength === 126) {
               this.#state = parserStates.PAYLOADLENGTH_16;
             } else if (payloadLength === 127) {
@@ -20212,22 +20515,28 @@ var require_receiver = __commonJS({
             const buffer = this.consume(2);
             this.#info.payloadLength = buffer.readUInt16BE(0);
             this.#state = parserStates.READ_DATA;
+            if (!this.#validatePayloadLength()) {
+              return;
+            }
           } else if (this.#state === parserStates.PAYLOADLENGTH_64) {
             if (this.#byteOffset < 8) {
               return callback();
             }
             const buffer = this.consume(8);
             const upper = buffer.readUInt32BE(0);
-            if (upper > 2 ** 31 - 1) {
+            const lower = buffer.readUInt32BE(4);
+            if (upper !== 0 || lower > 2 ** 31 - 1) {
               failWebsocketConnection(
                 this.ws,
                 "Received payload length > 2^31 bytes.",
               );
               return;
             }
-            const lower = buffer.readUInt32BE(4);
-            this.#info.payloadLength = (upper << 8) + lower;
+            this.#info.payloadLength = lower;
             this.#state = parserStates.READ_DATA;
+            if (!this.#validatePayloadLength()) {
+              return;
+            }
           } else if (this.#state === parserStates.READ_DATA) {
             if (this.#byteOffset < this.#info.payloadLength) {
               return callback();
@@ -20238,15 +20547,26 @@ var require_receiver = __commonJS({
               this.#state = parserStates.INFO;
             } else {
               if (!this.#info.compressed) {
-                this.#fragments.push(body);
+                if (!this.writeFragments(body)) {
+                  return;
+                }
+                if (
+                  this.#maxPayloadSize > 0 &&
+                  this.#fragmentsBytes > this.#maxPayloadSize
+                ) {
+                  failWebsocketConnectionWithCode(
+                    this.ws,
+                    1009,
+                    new MessageSizeExceededError().message,
+                  );
+                  return;
+                }
                 if (!this.#info.fragmented && this.#info.fin) {
-                  const fullMessage = Buffer.concat(this.#fragments);
                   websocketMessageReceived(
                     this.ws,
                     this.#info.binaryType,
-                    fullMessage,
+                    this.consumeFragments(),
                   );
-                  this.#fragments.length = 0;
                 }
                 this.#state = parserStates.INFO;
               } else {
@@ -20255,15 +20575,30 @@ var require_receiver = __commonJS({
                   this.#info.fin,
                   (error2, data) => {
                     if (error2) {
-                      closeWebSocketConnection(
+                      const code = error2 instanceof MessageSizeExceededError
+                        ? 1009
+                        : 1007;
+                      failWebsocketConnectionWithCode(
                         this.ws,
-                        1007,
+                        code,
                         error2.message,
-                        error2.message.length,
                       );
                       return;
                     }
-                    this.#fragments.push(data);
+                    if (!this.writeFragments(data)) {
+                      return;
+                    }
+                    if (
+                      this.#maxPayloadSize > 0 &&
+                      this.#fragmentsBytes > this.#maxPayloadSize
+                    ) {
+                      failWebsocketConnectionWithCode(
+                        this.ws,
+                        1009,
+                        new MessageSizeExceededError().message,
+                      );
+                      return;
+                    }
                     if (!this.#info.fin) {
                       this.#state = parserStates.INFO;
                       this.#loop = true;
@@ -20273,11 +20608,10 @@ var require_receiver = __commonJS({
                     websocketMessageReceived(
                       this.ws,
                       this.#info.binaryType,
-                      Buffer.concat(this.#fragments),
+                      this.consumeFragments(),
                     );
                     this.#loop = true;
                     this.#state = parserStates.INFO;
-                    this.#fragments.length = 0;
                     this.run(callback);
                   },
                 );
@@ -20322,6 +20656,33 @@ var require_receiver = __commonJS({
         }
         this.#byteOffset -= n;
         return buffer;
+      }
+      writeFragments(fragment) {
+        if (
+          this.#maxFragments > 0 &&
+          this.#fragments.length === this.#maxFragments
+        ) {
+          failWebsocketConnectionWithCode(
+            this.ws,
+            1008,
+            "Too many message fragments",
+          );
+          return false;
+        }
+        this.#fragmentsBytes += fragment.length;
+        this.#fragments.push(fragment);
+        return true;
+      }
+      consumeFragments() {
+        const fragments = this.#fragments;
+        if (fragments.length === 1) {
+          this.#fragmentsBytes = 0;
+          return fragments.shift();
+        }
+        const output = Buffer.concat(fragments, this.#fragmentsBytes);
+        this.#fragments = [];
+        this.#fragmentsBytes = 0;
+        return output;
       }
       parseCloseBody(data) {
         assert(data.length !== 1);
@@ -20424,9 +20785,9 @@ var require_receiver = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/sender.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/sender.js
 var require_sender = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/sender.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/sender.js"(
     exports,
     module,
   ) {
@@ -20513,9 +20874,9 @@ var require_sender = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/websocket.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/websocket.js
 var require_websocket = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/websocket/websocket.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/websocket/websocket.js"(
     exports,
     module,
   ) {
@@ -20808,7 +21169,14 @@ var require_websocket = __commonJS({
        */
       #onConnectionEstablished(response, parsedExtensions) {
         this[kResponse] = response;
-        const parser = new ByteParser(this, parsedExtensions);
+        const webSocketOptions = this[kController]?.dispatcher
+          ?.webSocketOptions;
+        const maxFragments = webSocketOptions?.maxFragments;
+        const maxPayloadSize = webSocketOptions?.maxPayloadSize;
+        const parser = new ByteParser(this, parsedExtensions, {
+          maxFragments,
+          maxPayloadSize,
+        });
         parser.on("drain", onParserDrain);
         parser.on("error", onParserError.bind(this));
         response.socket.ws = this;
@@ -20936,9 +21304,9 @@ var require_websocket = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/eventsource/util.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/eventsource/util.js
 var require_util8 = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/eventsource/util.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/eventsource/util.js"(
     exports,
     module,
   ) {
@@ -20953,7 +21321,7 @@ var require_util8 = __commonJS({
       }
       return true;
     }
-    function delay(ms) {
+    function delay2(ms) {
       return new Promise((resolve3) => {
         setTimeout(resolve3, ms).unref();
       });
@@ -20961,14 +21329,14 @@ var require_util8 = __commonJS({
     module.exports = {
       isValidLastEventId,
       isASCIINumber,
-      delay,
+      delay: delay2,
     };
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/eventsource/eventsource-stream.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/eventsource/eventsource-stream.js
 var require_eventsource_stream = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/eventsource/eventsource-stream.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/eventsource/eventsource-stream.js"(
     exports,
     module,
   ) {
@@ -21215,9 +21583,9 @@ ${value}`;
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/eventsource/eventsource.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/eventsource/eventsource.js
 var require_eventsource = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/lib/web/eventsource/eventsource.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/lib/web/eventsource/eventsource.js"(
     exports,
     module,
   ) {
@@ -21230,7 +21598,7 @@ var require_eventsource = __commonJS({
     var { parseMIMEType } = require_data_url();
     var { createFastMessageEvent } = require_events();
     var { isNetworkError } = require_response();
-    var { delay } = require_util8();
+    var { delay: delay2 } = require_util8();
     var { kEnumerableProperty } = require_util();
     var { environmentSettingsObject } = require_util2();
     var experimentalWarned = false;
@@ -21419,7 +21787,7 @@ var require_eventsource = __commonJS({
         if (this.#readyState === CLOSED) return;
         this.#readyState = CONNECTING;
         this.dispatchEvent(new Event("error"));
-        await delay(this.#state.reconnectionTime);
+        await delay2(this.#state.reconnectionTime);
         if (this.#readyState !== CONNECTING) return;
         if (this.#state.lastEventId.length) {
           this.#request.headersList.set(
@@ -21539,9 +21907,9 @@ var require_eventsource = __commonJS({
   },
 });
 
-// node_modules/.deno/undici@6.23.0/node_modules/undici/index.js
+// node_modules/.deno/undici@6.28.0/node_modules/undici/index.js
 var require_undici = __commonJS({
-  "node_modules/.deno/undici@6.23.0/node_modules/undici/index.js"(
+  "node_modules/.deno/undici@6.28.0/node_modules/undici/index.js"(
     exports,
     module,
   ) {
@@ -21688,6 +22056,750 @@ var require_undici = __commonJS({
     module.exports.mockErrors = mockErrors;
     var { EventSource } = require_eventsource();
     module.exports.EventSource = EventSource;
+  },
+});
+
+// node_modules/.deno/ernest-logger@2.0.4/node_modules/ernest-logger/colors/colors.js
+var require_colors = __commonJS({
+  "node_modules/.deno/ernest-logger@2.0.4/node_modules/ernest-logger/colors/colors.js"(
+    exports,
+    module,
+  ) {
+    var colors = {
+      // Standard colors
+      black: "\x1B[30m",
+      red: "\x1B[31m",
+      green: "\x1B[32m",
+      yellow: "\x1B[33m",
+      blue: "\x1B[34m",
+      magenta: "\x1B[35m",
+      cyan: "\x1B[36m",
+      white: "\x1B[37m",
+      // Bright/Bold colors
+      brightBlack: "\x1B[90m",
+      brightRed: "\x1B[91m",
+      brightGreen: "\x1B[92m",
+      brightYellow: "\x1B[93m",
+      brightBlue: "\x1B[94m",
+      brightMagenta: "\x1B[95m",
+      brightCyan: "\x1B[96m",
+      brightWhite: "\x1B[97m",
+      // Background colors
+      bgBlack: "\x1B[40m",
+      bgRed: "\x1B[41m",
+      bgGreen: "\x1B[42m",
+      bgYellow: "\x1B[43m",
+      bgBlue: "\x1B[44m",
+      bgMagenta: "\x1B[45m",
+      bgCyan: "\x1B[46m",
+      bgWhite: "\x1B[47m",
+      // Bright background colors
+      bgBrightBlack: "\x1B[100m",
+      bgBrightRed: "\x1B[101m",
+      bgBrightGreen: "\x1B[102m",
+      bgBrightYellow: "\x1B[103m",
+      bgBrightBlue: "\x1B[104m",
+      bgBrightMagenta: "\x1B[105m",
+      bgBrightCyan: "\x1B[106m",
+      bgBrightWhite: "\x1B[107m",
+      // Text styles
+      reset: "\x1B[0m",
+      bold: "\x1B[1m",
+      dim: "\x1B[2m",
+      italic: "\x1B[3m",
+      underline: "\x1B[4m",
+      blink: "\x1B[5m",
+      reverse: "\x1B[7m",
+      hidden: "\x1B[8m",
+      strikethrough: "\x1B[9m",
+      // Semantic aliases for better readability
+      success: "\x1B[32m",
+      error: "\x1B[31m",
+      warning: "\x1B[33m",
+      info: "\x1B[34m",
+      debug: "\x1B[36m",
+      // Additional semantic colors
+      primary: "\x1B[94m",
+      secondary: "\x1B[90m",
+      danger: "\x1B[91m",
+      muted: "\x1B[2m",
+    };
+    colors.combine = (...codes) => {
+      return codes.map((code) => colors[code] || "").join("");
+    };
+    colors.wrap = (text, color) => {
+      return (colors[color] || "") + text + colors.reset;
+    };
+    colors.gradient = (text, colorSequence = [
+      "cyan",
+      "blue",
+      "magenta",
+    ]) => {
+      const chars = text.split("");
+      const colorCount = colorSequence.length;
+      return chars.map((char, i) => {
+        const colorName = colorSequence[i % colorCount];
+        return colors[colorName] + char;
+      }).join("") + colors.reset;
+    };
+    colors.rainbow = (text) => {
+      const rainbowColors = [
+        "red",
+        "yellow",
+        "green",
+        "cyan",
+        "blue",
+        "magenta",
+      ];
+      return colors.gradient(text, rainbowColors);
+    };
+    module.exports = colors;
+  },
+});
+
+// node_modules/.deno/ernest-logger@2.0.4/node_modules/ernest-logger/emojis/emojis.js
+var require_emojis = __commonJS({
+  "node_modules/.deno/ernest-logger@2.0.4/node_modules/ernest-logger/emojis/emojis.js"(
+    exports,
+    module,
+  ) {
+    var emojis = {
+      // Core log levels
+      trace: "\u{1F50D}",
+      debug: "\u{1F41E}",
+      info: "\u2139\uFE0F",
+      success: "\u2705",
+      warn: "\u26A0\uFE0F",
+      error: "\u274C",
+      fatal: "\u{1F480}",
+      // System operations
+      start: "\u25B6\uFE0F",
+      stop: "\u23F9\uFE0F",
+      pause: "\u23F8\uFE0F",
+      resume: "\u23EF\uFE0F",
+      restart: "\u{1F504}",
+      shutdown: "\u{1F6D1}",
+      boot: "\u{1F680}",
+      // Network & API
+      network: "\u{1F310}",
+      api: "\u{1F50C}",
+      request: "\u{1F4E4}",
+      response: "\u{1F4E5}",
+      webhook: "\u{1FA9D}",
+      socket: "\u{1F517}",
+      upload: "\u2B06\uFE0F",
+      download: "\u2B07\uFE0F",
+      sync: "\u{1F504}",
+      // Database & Storage
+      db: "\u{1F4BE}",
+      database: "\u{1F5C4}\uFE0F",
+      cache: "\u{1F4A8}",
+      storage: "\u{1F4E6}",
+      backup: "\u{1F4BF}",
+      restore: "\u267B\uFE0F",
+      query: "\u{1F50E}",
+      migration: "\u{1F500}",
+      // Security & Auth
+      security: "\u{1F512}",
+      unlock: "\u{1F513}",
+      auth: "\u{1F510}",
+      key: "\u{1F511}",
+      token: "\u{1F3AB}",
+      encrypt: "\u{1F6E1}\uFE0F",
+      decrypt: "\u{1F513}",
+      firewall: "\u{1F9F1}",
+      scan: "\u{1F52C}",
+      // Files & Documents
+      file: "\u{1F4C4}",
+      folder: "\u{1F4C1}",
+      document: "\u{1F4C3}",
+      archive: "\u{1F5DC}\uFE0F",
+      zip: "\u{1F910}",
+      pdf: "\u{1F4D5}",
+      csv: "\u{1F4CA}",
+      json: "\u{1F4CB}",
+      xml: "\u{1F4F0}",
+      config: "\u2699\uFE0F",
+      // Cloud & Deployment
+      cloud: "\u2601\uFE0F",
+      server: "\u{1F5A5}\uFE0F",
+      deploy: "\u{1F680}",
+      build: "\u{1F528}",
+      compile: "\u2692\uFE0F",
+      package: "\u{1F4E6}",
+      publish: "\u{1F4E2}",
+      release: "\u{1F389}",
+      rollback: "\u23EE\uFE0F",
+      // Development & Testing
+      test: "\u{1F9EA}",
+      unittest: "\u{1F52C}",
+      integration: "\u{1F517}",
+      coverage: "\u{1F4CA}",
+      benchmark: "\u23F1\uFE0F",
+      performance: "\u26A1",
+      profiling: "\u{1F4C8}",
+      bugFix: "\u{1F41B}",
+      feature: "\u2728",
+      refactor: "\u267B\uFE0F",
+      cleanup: "\u{1F9F9}",
+      // User & Social
+      user: "\u{1F464}",
+      users: "\u{1F465}",
+      admin: "\u{1F451}",
+      robot: "\u{1F916}",
+      human: "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F466}",
+      team: "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u200D\u{1F466}",
+      chat: "\u{1F4AC}",
+      message: "\u2709\uFE0F",
+      notification: "\u{1F514}",
+      alert: "\u{1F6A8}",
+      // Business & Analytics
+      money: "\u{1F4B0}",
+      payment: "\u{1F4B3}",
+      invoice: "\u{1F9FE}",
+      chart: "\u{1F4CA}",
+      analytics: "\u{1F4C8}",
+      metrics: "\u{1F4C9}",
+      dashboard: "\u{1F39B}\uFE0F",
+      report: "\u{1F4C4}",
+      // Status indicators
+      online: "\u{1F7E2}",
+      offline: "\u{1F534}",
+      pending: "\u{1F7E1}",
+      processing: "\u23F3",
+      loading: "\u231B",
+      complete: "\u2714\uFE0F",
+      incomplete: "\u274C",
+      progress: "\u{1F4CA}",
+      // Miscellaneous
+      idea: "\u{1F4A1}",
+      lightning: "\u26A1",
+      fire: "\u{1F525}",
+      star: "\u2B50",
+      trophy: "\u{1F3C6}",
+      medal: "\u{1F3C5}",
+      gift: "\u{1F381}",
+      celebrate: "\u{1F389}",
+      party: "\u{1F38A}",
+      rocket: "\u{1F680}",
+      ship: "\u{1F6A2}",
+      airplane: "\u2708\uFE0F",
+      train: "\u{1F686}",
+      calendar: "\u{1F4C5}",
+      clock: "\u{1F550}",
+      timer: "\u23F2\uFE0F",
+      bell: "\u{1F514}",
+      flag: "\u{1F6A9}",
+      bookmark: "\u{1F516}",
+      tag: "\u{1F3F7}\uFE0F",
+      pin: "\u{1F4CC}",
+      magnet: "\u{1F9F2}",
+      crystal: "\u{1F52E}",
+      gem: "\u{1F48E}",
+      target: "\u{1F3AF}",
+      dart: "\u{1F3AF}",
+      compass: "\u{1F9ED}",
+      map: "\u{1F5FA}\uFE0F",
+      globe: "\u{1F30D}",
+      satellite: "\u{1F6F0}\uFE0F",
+      telescope: "\u{1F52D}",
+      microscope: "\u{1F52C}",
+      magGlass: "\u{1F50D}",
+      wrench: "\u{1F527}",
+      hammer: "\u{1F528}",
+      screwdriver: "\u{1FA9B}",
+      gear: "\u2699\uFE0F",
+      nut: "\u{1F529}",
+      link: "\u{1F517}",
+      chain: "\u26D3\uFE0F",
+      bridge: "\u{1F309}",
+      door: "\u{1F6AA}",
+      window: "\u{1FA9F}",
+      shield: "\u{1F6E1}\uFE0F",
+      sword: "\u2694\uFE0F",
+      bomb: "\u{1F4A3}",
+      explosion: "\u{1F4A5}",
+      spark: "\u2728",
+      dizzy: "\u{1F4AB}",
+      wave: "\u{1F30A}",
+      droplet: "\u{1F4A7}",
+      snowflake: "\u2744\uFE0F",
+      sun: "\u2600\uFE0F",
+      moon: "\u{1F319}",
+      rainbow: "\u{1F308}",
+      seedling: "\u{1F331}",
+      tree: "\u{1F332}",
+      leaf: "\u{1F343}",
+      recycle: "\u267B\uFE0F",
+    };
+    emojis.get = (name, fallback = "") => {
+      return emojis[name] || fallback;
+    };
+    emojis.has = (name) => {
+      return emojis.hasOwnProperty(name);
+    };
+    emojis.list = () => {
+      return Object.keys(emojis).filter((key) =>
+        typeof emojis[key] === "string" && ![
+          "get",
+          "has",
+          "list",
+        ].includes(key)
+      );
+    };
+    module.exports = emojis;
+  },
+});
+
+// node_modules/.deno/ernest-logger@2.0.4/node_modules/ernest-logger/utils/timestamp.js
+var require_timestamp = __commonJS({
+  "node_modules/.deno/ernest-logger@2.0.4/node_modules/ernest-logger/utils/timestamp.js"(
+    exports,
+    module,
+  ) {
+    var getTimestamp = () => {
+      const date = /* @__PURE__ */ new Date();
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      const seconds = String(date.getSeconds()).padStart(2, "0");
+      return `${hours}:${minutes}:${seconds}`;
+    };
+    var getTimestampWithMs = () => {
+      const date = /* @__PURE__ */ new Date();
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      const seconds = String(date.getSeconds()).padStart(2, "0");
+      const ms = String(date.getMilliseconds()).padStart(3, "0");
+      return `${hours}:${minutes}:${seconds}.${ms}`;
+    };
+    var getFullTimestamp = () => {
+      const date = /* @__PURE__ */ new Date();
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      const seconds = String(date.getSeconds()).padStart(2, "0");
+      return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    };
+    var getISOTimestamp = () => {
+      return (/* @__PURE__ */ new Date()).toISOString();
+    };
+    var getUnixTimestamp = () => {
+      return Math.floor(Date.now() / 1e3);
+    };
+    var getRelativeTime = (date) => {
+      const now = Date.now();
+      const timestamp = date instanceof Date ? date.getTime() : date;
+      const diff = now - timestamp;
+      const seconds = Math.floor(diff / 1e3);
+      const minutes = Math.floor(seconds / 60);
+      const hours = Math.floor(minutes / 60);
+      const days = Math.floor(hours / 24);
+      if (seconds < 60) {
+        return `${seconds} second${seconds !== 1 ? "s" : ""} ago`;
+      }
+      if (minutes < 60) {
+        return `${minutes} minute${minutes !== 1 ? "s" : ""} ago`;
+      }
+      if (hours < 24) return `${hours} hour${hours !== 1 ? "s" : ""} ago`;
+      return `${days} day${days !== 1 ? "s" : ""} ago`;
+    };
+    var formatCustom = (format, date = /* @__PURE__ */ new Date()) => {
+      const tokens = {
+        YYYY: date.getFullYear(),
+        MM: String(date.getMonth() + 1).padStart(2, "0"),
+        DD: String(date.getDate()).padStart(2, "0"),
+        HH: String(date.getHours()).padStart(2, "0"),
+        mm: String(date.getMinutes()).padStart(2, "0"),
+        ss: String(date.getSeconds()).padStart(2, "0"),
+        SSS: String(date.getMilliseconds()).padStart(3, "0"),
+      };
+      let result = format;
+      Object.entries(tokens).forEach(([token, value]) => {
+        result = result.replace(token, value);
+      });
+      return result;
+    };
+    module.exports = getTimestamp;
+    module.exports.getTimestamp = getTimestamp;
+    module.exports.getTimestampWithMs = getTimestampWithMs;
+    module.exports.getFullTimestamp = getFullTimestamp;
+    module.exports.getISOTimestamp = getISOTimestamp;
+    module.exports.getUnixTimestamp = getUnixTimestamp;
+    module.exports.getRelativeTime = getRelativeTime;
+    module.exports.formatCustom = formatCustom;
+  },
+});
+
+// node_modules/.deno/ernest-logger@2.0.4/node_modules/ernest-logger/utils/formatter.js
+var require_formatter = __commonJS({
+  "node_modules/.deno/ernest-logger@2.0.4/node_modules/ernest-logger/utils/formatter.js"(
+    exports,
+    module,
+  ) {
+    var colors = require_colors();
+    var createBadge = (text, color) => {
+      const bg = "bg" + color.charAt(0).toUpperCase() + color.slice(1);
+      const bgColor = colors[bg] || colors.bgBlue;
+      const textColor = colors.white + colors.bold;
+      return bgColor + textColor + ` ${text} ` + colors.reset;
+    };
+    var createBox = (message, color, emoji = "") => {
+      const lines = message.split("\n");
+      const maxLength = Math.max(
+        ...lines.map((line) => stripAnsi(line).length),
+      );
+      const topLeft = "\u2554";
+      const topRight = "\u2557";
+      const bottomLeft = "\u255A";
+      const bottomRight = "\u255D";
+      const horizontal = "\u2550";
+      const vertical = "\u2551";
+      const colorCode = colors[color] || colors.blue;
+      const horizontalLine = horizontal.repeat(maxLength + 4);
+      let box = colorCode + topLeft + horizontalLine + topRight + colors.reset +
+        "\n";
+      if (emoji) {
+        const emojiPadding = " ".repeat(maxLength + 2 - emoji.length);
+        box += colorCode + vertical + colors.reset +
+          ` ${emoji}${emojiPadding} ` + colorCode + vertical + colors.reset +
+          "\n";
+        box += colorCode + vertical + horizontal.repeat(maxLength + 4) +
+          vertical + colors.reset + "\n";
+      }
+      lines.forEach((line) => {
+        const stripped = stripAnsi(line);
+        const padding6 = " ".repeat(maxLength - stripped.length);
+        box += colorCode + vertical + colors.reset + `  ${line}${padding6}  ` +
+          colorCode + vertical + colors.reset + "\n";
+      });
+      box += colorCode + bottomLeft + horizontalLine + bottomRight +
+        colors.reset;
+      return box;
+    };
+    var createBanner = (text, char = "=") => {
+      const length = stripAnsi(text).length;
+      const line = char.repeat(length + 4);
+      return `${line}
+  ${text}  
+${line}`;
+    };
+    var stripAnsi = (text) => {
+      return text.replace(/\x1b\[[0-9;]*m/g, "");
+    };
+    var truncate = (text, maxLength) => {
+      if (text.length <= maxLength) return text;
+      return text.substring(0, maxLength - 3) + "...";
+    };
+    var center = (text, width) => {
+      const stripped = stripAnsi(text);
+      const padding6 = Math.max(0, width - stripped.length);
+      const leftPad = Math.floor(padding6 / 2);
+      const rightPad = padding6 - leftPad;
+      return " ".repeat(leftPad) + text + " ".repeat(rightPad);
+    };
+    var padRight = (text, width) => {
+      const stripped = stripAnsi(text);
+      const padding6 = Math.max(0, width - stripped.length);
+      return text + " ".repeat(padding6);
+    };
+    var padLeft = (text, width) => {
+      const stripped = stripAnsi(text);
+      const padding6 = Math.max(0, width - stripped.length);
+      return " ".repeat(padding6) + text;
+    };
+    var createProgressBar = (current, total, width = 20) => {
+      const percentage = Math.min(100, Math.max(0, current / total * 100));
+      const filled = Math.round(percentage / 100 * width);
+      const empty = width - filled;
+      const bar = colors.green + "\u2588".repeat(filled) + colors.dim +
+        "\u2591".repeat(empty) + colors.reset;
+      const percent = `${percentage.toFixed(1)}%`;
+      return `${bar} ${percent}`;
+    };
+    var createSeparator = (length = 50, char = "-", color = "dim") => {
+      const colorCode = colors[color] || colors.dim;
+      return colorCode + char.repeat(length) + colors.reset;
+    };
+    var formatKeyValue = (key, value, keyWidth = 20) => {
+      const paddedKey = padRight(
+        colors.cyan + key + colors.reset,
+        keyWidth + 9,
+      );
+      return `${paddedKey}: ${colors.white}${value}${colors.reset}`;
+    };
+    var createList = (items, bullet = "\u2022") => {
+      return items.map((item) =>
+        `  ${colors.dim}${bullet}${colors.reset} ${item}`
+      ).join("\n");
+    };
+    var highlight = (text, bgColor = "bgYellow") => {
+      const bg = colors[bgColor] || colors.bgYellow;
+      return bg + colors.black + text + colors.reset;
+    };
+    module.exports = {
+      createBadge,
+      createBox,
+      createBanner,
+      stripAnsi,
+      truncate,
+      center,
+      padRight,
+      padLeft,
+      createProgressBar,
+      createSeparator,
+      formatKeyValue,
+      createList,
+      highlight,
+    };
+  },
+});
+
+// node_modules/.deno/ernest-logger@2.0.4/node_modules/ernest-logger/index.js
+var require_ernest_logger = __commonJS({
+  "node_modules/.deno/ernest-logger@2.0.4/node_modules/ernest-logger/index.js"(
+    exports,
+    module,
+  ) {
+    var fs3 = __require("node:fs");
+    var path6 = __require("node:path");
+    var colors = require_colors();
+    var emojis = require_emojis();
+    var getTimestamp = require_timestamp();
+    var formatter = require_formatter();
+    var levelPriority = {
+      trace: 0,
+      debug: 1,
+      info: 2,
+      success: 3,
+      warn: 4,
+      error: 5,
+      fatal: 6,
+    };
+    var globalConfig = {
+      time: true,
+      emoji: true,
+      level: "debug",
+      file: false,
+      filePath: path6.join(process.cwd(), "ernest.log"),
+      colorize: true,
+      prefix: "",
+      maxFileSize: 5 * 1024 * 1024,
+      customLevels: {},
+    };
+    var rotateLogFile = (filePath, maxSize) => {
+      try {
+        const stats = fs3.statSync(filePath);
+        if (stats.size > maxSize) {
+          const timestamp = (/* @__PURE__ */ new Date()).toISOString().replace(
+            /[:.]/g,
+            "-",
+          );
+          const rotatedPath = filePath.replace(".log", `-${timestamp}.log`);
+          fs3.renameSync(filePath, rotatedPath);
+        }
+      } catch (err) {
+      }
+    };
+    var createLogger2 = (options = {}) => {
+      const config = {
+        ...globalConfig,
+        ...options,
+      };
+      const formatMessage = (level, message, color) => {
+        if (levelPriority[level] < levelPriority[config.level]) return null;
+        let output = "";
+        if (config.time) {
+          const timestamp = getTimestamp();
+          output += config.colorize
+            ? colors.dim + `[${timestamp}]` + colors.reset + " "
+            : `[${timestamp}] `;
+        }
+        if (config.prefix) {
+          output += config.colorize
+            ? colors.dim + config.prefix + colors.reset + " "
+            : config.prefix + " ";
+        }
+        if (config.emoji && emojis[level]) {
+          output += `${emojis[level]} `;
+        }
+        const levelBadge = formatter.createBadge(level.toUpperCase(), color);
+        output += config.colorize
+          ? levelBadge + " "
+          : `[${level.toUpperCase()}] `;
+        output += config.colorize
+          ? colors[color] + message + colors.reset
+          : message;
+        return output;
+      };
+      const writeToFile = (message) => {
+        if (!config.file) return;
+        try {
+          rotateLogFile(config.filePath, config.maxFileSize);
+          const plainMessage = message.replace(/\x1b\[[0-9;]*m/g, "");
+          fs3.appendFileSync(config.filePath, plainMessage + "\n");
+        } catch (err) {
+          console.error("Failed to write to log file:", err.message);
+        }
+      };
+      const logMessage = (level, color, message) => {
+        const formatted = formatMessage(level, message, color);
+        if (!formatted) return;
+        console.log(formatted);
+        writeToFile(formatted);
+      };
+      const logger = {
+        // Trace level (most verbose)
+        trace: (msg) => logMessage("trace", "dim", msg),
+        // Debug level
+        debug: (msg) => logMessage("debug", "cyan", msg),
+        // Info level (default)
+        info: (msg) => logMessage("info", "blue", msg),
+        // Success level
+        success: (msg) => logMessage("success", "green", msg),
+        // Warn level
+        warn: (msg) => logMessage("warn", "yellow", msg),
+        // Error level
+        error: (msg) => logMessage("error", "red", msg),
+        // Fatal level (most critical)
+        fatal: (msg) => logMessage("fatal", "brightRed", msg),
+        // Specialized quick methods
+        start: (msg) =>
+          logMessage("info", "brightGreen", `\u25B6\uFE0F  ${msg}`),
+        stop: (msg) => logMessage("info", "brightRed", `\u23F9\uFE0F  ${msg}`),
+        network: (msg) => logMessage("info", "brightCyan", `\u{1F310} ${msg}`),
+        db: (msg) => logMessage("info", "brightMagenta", `\u{1F4BE} ${msg}`),
+        api: (msg) => logMessage("info", "brightBlue", `\u{1F50C} ${msg}`),
+        security: (msg) =>
+          logMessage("warn", "brightYellow", `\u{1F512} ${msg}`),
+        // Big log for announcements
+        bigLog: (message, options2 = {}) => {
+          const color = options2.color || "blue";
+          const emoji = options2.emoji || "\u{1F4E3}";
+          const boxed = formatter.createBox(message, color, emoji);
+          console.log(boxed);
+          if (config.file) writeToFile(boxed);
+        },
+        // Table logger
+        table: (data) => {
+          console.table(data);
+          if (config.file) {
+            writeToFile("\n[TABLE DATA]\n" + JSON.stringify(data, null, 2));
+          }
+        },
+        // Group logs
+        group: (label) => console.group(label),
+        groupEnd: () => console.groupEnd(),
+        // Timer utilities
+        time: (label) => console.time(label),
+        timeEnd: (label) => console.timeEnd(label),
+        // JSON pretty print
+        json: (obj, label = "") => {
+          const output = label
+            ? `${label}:
+`
+            : "";
+          const formatted = output + JSON.stringify(obj, null, 2);
+          console.log(
+            config.colorize
+              ? colors.cyan + formatted + colors.reset
+              : formatted,
+          );
+          if (config.file) writeToFile(formatted);
+        },
+        // Advanced nested logger (color-coded by level)
+        log: {
+          trace: {
+            dim: (msg) => logMessage("trace", "dim", msg),
+            white: (msg) => logMessage("trace", "white", msg),
+          },
+          debug: {
+            cyan: (msg) => logMessage("debug", "cyan", msg),
+            blue: (msg) => logMessage("debug", "blue", msg),
+            magenta: (msg) => logMessage("debug", "magenta", msg),
+          },
+          info: {
+            blue: (msg) => logMessage("info", "blue", msg),
+            cyan: (msg) => logMessage("info", "cyan", msg),
+            white: (msg) => logMessage("info", "white", msg),
+          },
+          success: {
+            green: (msg) => logMessage("success", "green", msg),
+            brightGreen: (msg) => logMessage("success", "brightGreen", msg),
+          },
+          warn: {
+            yellow: (msg) => logMessage("warn", "yellow", msg),
+            brightYellow: (msg) => logMessage("warn", "brightYellow", msg),
+          },
+          error: {
+            red: (msg) => logMessage("error", "red", msg),
+            brightRed: (msg) => logMessage("error", "brightRed", msg),
+            magenta: (msg) => logMessage("error", "magenta", msg),
+          },
+          fatal: {
+            brightRed: (msg) => logMessage("fatal", "brightRed", msg),
+            bgRed: (msg) => logMessage("fatal", "bgRed", msg),
+          },
+        },
+        // Configuration methods
+        configure: (newConfig) => {
+          Object.assign(config, newConfig);
+          return logger;
+        },
+        getConfig: () => ({
+          ...config,
+        }),
+        // Enable/disable features on the fly
+        enableTime: () => {
+          config.time = true;
+          return logger;
+        },
+        disableTime: () => {
+          config.time = false;
+          return logger;
+        },
+        enableEmoji: () => {
+          config.emoji = true;
+          return logger;
+        },
+        disableEmoji: () => {
+          config.emoji = false;
+          return logger;
+        },
+        enableFile: () => {
+          config.file = true;
+          return logger;
+        },
+        disableFile: () => {
+          config.file = false;
+          return logger;
+        },
+        setLevel: (level) => {
+          config.level = level;
+          return logger;
+        },
+      };
+      if (config.customLevels && Object.keys(config.customLevels).length > 0) {
+        Object.entries(config.customLevels).forEach(
+          ([level, { color, emoji, priority }]) => {
+            if (emoji) emojis[level] = emoji;
+            if (priority !== void 0) levelPriority[level] = priority;
+            logger[level] = (msg) => logMessage(level, color, msg);
+            logger.log[level] = {
+              [color]: (msg) => logMessage(level, color, msg),
+            };
+          },
+        );
+      }
+      return logger;
+    };
+    var defaultLogger = createLogger2();
+    module.exports = defaultLogger;
+    module.exports.createLogger = createLogger2;
+    module.exports.setGlobalConfig = (config) => {
+      Object.assign(globalConfig, config);
+    };
   },
 });
 
@@ -21843,11 +22955,11 @@ var require_common = __commonJS({
         let enableOverride = null;
         let namespacesCache;
         let enabledCache;
-        function debug2(...args) {
-          if (!debug2.enabled) {
+        function debug3(...args) {
+          if (!debug3.enabled) {
             return;
           }
-          const self = debug2;
+          const self = debug3;
           const curr = Number(/* @__PURE__ */ new Date());
           const ms = curr - (prevTime || curr);
           self.diff = ms;
@@ -21877,12 +22989,12 @@ var require_common = __commonJS({
           const logFn = self.log || createDebug.log;
           logFn.apply(self, args);
         }
-        debug2.namespace = namespace;
-        debug2.useColors = createDebug.useColors();
-        debug2.color = createDebug.selectColor(namespace);
-        debug2.extend = extend;
-        debug2.destroy = createDebug.destroy;
-        Object.defineProperty(debug2, "enabled", {
+        debug3.namespace = namespace;
+        debug3.useColors = createDebug.useColors();
+        debug3.color = createDebug.selectColor(namespace);
+        debug3.extend = extend;
+        debug3.destroy = createDebug.destroy;
+        Object.defineProperty(debug3, "enabled", {
           enumerable: true,
           configurable: false,
           get: () => {
@@ -21900,9 +23012,9 @@ var require_common = __commonJS({
           },
         });
         if (typeof createDebug.init === "function") {
-          createDebug.init(debug2);
+          createDebug.init(debug3);
         }
-        return debug2;
+        return debug3;
       }
       function extend(namespace, delimiter3) {
         const newDebug = createDebug(
@@ -22365,11 +23477,11 @@ var require_node = __commonJS({
     function load() {
       return process.env.DEBUG;
     }
-    function init(debug2) {
-      debug2.inspectOpts = {};
+    function init(debug3) {
+      debug3.inspectOpts = {};
       const keys = Object.keys(exports.inspectOpts);
       for (let i = 0; i < keys.length; i++) {
-        debug2.inspectOpts[keys[i]] = exports.inspectOpts[keys[i]];
+        debug3.inspectOpts[keys[i]] = exports.inspectOpts[keys[i]];
       }
     }
     module.exports = require_common()(exports);
@@ -22691,13 +23803,13 @@ var require_lib = __commonJS({
     }
     function tryGetEvents(head, chunk) {
       const all = head + chunk;
-      let start = 0;
+      let start2 = 0;
       const events2 = [];
       for (let i = 0; i < all.length - 1; i++) {
         const c = all[i];
         const c2 = all[i + 1];
         if (c === "\n" && c2 === "\n") {
-          const part = all.substring(start, i);
+          const part = all.substring(start2, i);
           const lines = part.split("\n");
           const event = new Event2();
           lines.forEach((line) => {
@@ -22716,10 +23828,10 @@ var require_lib = __commonJS({
             }
           });
           events2.push(event);
-          start = i + 2;
+          start2 = i + 2;
         }
       }
-      const rest = all.substring(start);
+      const rest = all.substring(start2);
       return [
         events2,
         rest,
@@ -23471,9 +24583,9 @@ var require_tea = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/credential_model.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/credential_model.js
 var require_credential_model = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/credential_model.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/credential_model.js"(
     exports,
   ) {
     "use strict";
@@ -23556,9 +24668,9 @@ var require_credential_model = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/default_credential.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/default_credential.js
 var require_default_credential = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/default_credential.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/default_credential.js"(
     exports,
   ) {
     "use strict";
@@ -23611,14 +24723,14 @@ var require_default_credential = __commonJS({
 // node_modules/.deno/ini@1.3.8/node_modules/ini/ini.js
 var require_ini = __commonJS({
   "node_modules/.deno/ini@1.3.8/node_modules/ini/ini.js"(exports) {
-    exports.parse = exports.decode = decode;
-    exports.stringify = exports.encode = encode;
+    exports.parse = exports.decode = decode4;
+    exports.stringify = exports.encode = encode4;
     exports.safe = safe;
     exports.unsafe = unsafe;
     var eol = typeof process !== "undefined" && process.platform === "win32"
       ? "\r\n"
       : "\n";
-    function encode(obj, opt) {
+    function encode4(obj, opt) {
       var children = [];
       var out = "";
       if (typeof opt === "string") {
@@ -23646,7 +24758,7 @@ var require_ini = __commonJS({
       children.forEach(function (k, _, __) {
         var nk = dotSplit(k).join("\\.");
         var section = (opt.section ? opt.section + "." : "") + nk;
-        var child2 = encode(obj[k], {
+        var child2 = encode4(obj[k], {
           section,
           whitespace: opt.whitespace,
         });
@@ -23664,7 +24776,7 @@ var require_ini = __commonJS({
           );
         });
     }
-    function decode(str) {
+    function decode4(str) {
       var out = {};
       var p = out;
       var section = null;
@@ -23950,9 +25062,9 @@ var require_lib2 = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/util/utils.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/util/utils.js
 var require_utils2 = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/util/utils.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/util/utils.js"(
     exports,
   ) {
     "use strict";
@@ -24063,9 +25175,9 @@ var require_utils2 = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/config.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/config.js
 var require_config = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/config.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/config.js"(
     exports,
   ) {
     "use strict";
@@ -24188,9 +25300,9 @@ var require_config = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/session_credential.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/session_credential.js
 var require_session_credential = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/session_credential.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/session_credential.js"(
     exports,
   ) {
     "use strict";
@@ -24318,15 +25430,15 @@ var require_session_credential = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/package.json
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/package.json
 var require_package = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/package.json"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/package.json"(
     exports,
     module,
   ) {
     module.exports = {
       name: "@alicloud/credentials",
-      version: "2.4.4",
+      version: "2.4.7",
       description: "alibaba cloud node.js sdk credentials",
       main: "dist/src/client.js",
       scripts: {
@@ -24390,9 +25502,9 @@ var require_package = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/util/helper.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/util/helper.js
 var require_helper = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/util/helper.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/util/helper.js"(
     exports,
   ) {
     "use strict";
@@ -24460,9 +25572,9 @@ var require_helper = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/util/http.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/util/http.js
 var require_http = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/util/http.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/util/http.js"(
     exports,
   ) {
     "use strict";
@@ -24542,7 +25654,7 @@ var require_http = __commonJS({
       }
       return newParams;
     }
-    function encode(str) {
+    function encode4(str) {
       const result = encodeURIComponent(str);
       return result.replace(/!/g, "%21").replace(/'/g, "%27").replace(
         /\(/g,
@@ -24582,8 +25694,8 @@ var require_http = __commonJS({
       for (const key of keys) {
         const value = flated[key];
         list.push([
-          encode(key),
-          encode(value),
+          encode4(key),
+          encode4(value),
         ]);
       }
       return list;
@@ -24622,14 +25734,14 @@ var require_http = __commonJS({
       const normalized = normalize(params);
       if (!options.anonymous) {
         const canonicalized = canonicalize(normalized);
-        const stringToSign = `${method}&${encode("/")}&${
-          encode(canonicalized)
+        const stringToSign = `${method}&${encode4("/")}&${
+          encode4(canonicalized)
         }`;
         const key = accessKeySecret + "&";
         const signature = kitx.sha1(stringToSign, key, "base64");
         normalized.push([
           "Signature",
-          encode(signature),
+          encode4(signature),
         ]);
       }
       const url = opts.method === "POST"
@@ -24657,9 +25769,9 @@ var require_http = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/rsa_key_pair_credential.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/rsa_key_pair_credential.js
 var require_rsa_key_pair_credential = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/rsa_key_pair_credential.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/rsa_key_pair_credential.js"(
     exports,
   ) {
     "use strict";
@@ -24767,9 +25879,9 @@ var require_rsa_key_pair_credential = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/bearer_token_credential.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/bearer_token_credential.js
 var require_bearer_token_credential = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/bearer_token_credential.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/bearer_token_credential.js"(
     exports,
   ) {
     "use strict";
@@ -24801,9 +25913,9 @@ var require_bearer_token_credential = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/credentials.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/credentials.js
 var require_credentials = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/credentials.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/credentials.js"(
     exports,
   ) {
     "use strict";
@@ -24848,9 +25960,9 @@ var require_credentials = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/static_ak.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/static_ak.js
 var require_static_ak = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/static_ak.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/static_ak.js"(
     exports,
   ) {
     "use strict";
@@ -24915,9 +26027,9 @@ var require_static_ak = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/static_sts.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/static_sts.js
 var require_static_sts = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/static_sts.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/static_sts.js"(
     exports,
   ) {
     "use strict";
@@ -24991,9 +26103,9 @@ var require_static_sts = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/http.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/http.js
 var require_http2 = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/http.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/http.js"(
     exports,
   ) {
     "use strict";
@@ -25161,9 +26273,9 @@ var require_http2 = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/time.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/time.js
 var require_time = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/time.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/time.js"(
     exports,
   ) {
     "use strict";
@@ -25252,9 +26364,9 @@ var require_time = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/session.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/session.js
 var require_session = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/session.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/session.js"(
     exports,
   ) {
     "use strict";
@@ -25385,9 +26497,9 @@ var require_session = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/ram_role_arn.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/ram_role_arn.js
 var require_ram_role_arn = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/ram_role_arn.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/ram_role_arn.js"(
     exports,
   ) {
     "use strict";
@@ -25539,7 +26651,7 @@ var require_ram_role_arn = __commonJS({
         return this;
       }
     };
-    function encode(str) {
+    function encode4(str) {
       const result = encodeURIComponent(str);
       return result.replace(/!/g, "%21").replace(/'/g, "%27").replace(
         /\(/g,
@@ -25603,10 +26715,10 @@ var require_ram_role_arn = __commonJS({
           signParams[key] = value;
         }
         const keys = Object.keys(signParams).sort();
-        const stringToSign = `${method}&${encode("/")}&${
-          encode(
+        const stringToSign = `${method}&${encode4("/")}&${
+          encode4(
             keys.map((key) => {
-              return `${encode(key)}=${encode(signParams[key])}`;
+              return `${encode4(key)}=${encode4(signParams[key])}`;
             }).join("&"),
           )
         }`;
@@ -25685,9 +26797,9 @@ var require_ram_role_arn = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/oidc_role_arn.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/oidc_role_arn.js
 var require_oidc_role_arn = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/oidc_role_arn.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/oidc_role_arn.js"(
     exports,
   ) {
     "use strict";
@@ -25937,9 +27049,9 @@ var require_oidc_role_arn = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/ecs_ram_role.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/ecs_ram_role.js
 var require_ecs_ram_role = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/ecs_ram_role.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/ecs_ram_role.js"(
     exports,
   ) {
     "use strict";
@@ -25988,6 +27100,9 @@ var require_ecs_ram_role = __commonJS({
           this.checker = null;
         }
       }
+      shouldFallbackToIMDSv1(metadataToken) {
+        return metadataToken !== null && !this.disableIMDSv1;
+      }
       async getMetadataToken() {
         const request = http_1.Request.builder().withMethod("PUT").withProtocol(
           "http",
@@ -26015,6 +27130,17 @@ var require_ecs_ram_role = __commonJS({
         }
       }
       async getRoleName() {
+        const metadataToken = await this.getMetadataToken();
+        try {
+          return await this.doGetRoleName(metadataToken);
+        } catch (error2) {
+          if (this.shouldFallbackToIMDSv1(metadataToken)) {
+            return await this.doGetRoleName(null);
+          }
+          throw error2;
+        }
+      }
+      async doGetRoleName(metadataToken) {
         const builder = http_1.Request.builder().withMethod("GET").withProtocol(
           "http",
         ).withHost("100.100.100.200").withPath(
@@ -26022,7 +27148,6 @@ var require_ecs_ram_role = __commonJS({
         ).withReadTimeout(this.readTimeout || 1e3).withConnectTimeout(
           this.connectTimeout || 1e3,
         );
-        const metadataToken = await this.getMetadataToken();
         if (metadataToken !== null) {
           builder.withHeaders({
             "x-aliyun-ecs-metadata-token": metadataToken,
@@ -26042,6 +27167,17 @@ var require_ecs_ram_role = __commonJS({
         if (!roleName) {
           roleName = await this.getRoleName();
         }
+        const metadataToken = await this.getMetadataToken();
+        try {
+          return await this.doGetCredentials(roleName, metadataToken);
+        } catch (error2) {
+          if (this.shouldFallbackToIMDSv1(metadataToken)) {
+            return await this.doGetCredentials(roleName, null);
+          }
+          throw error2;
+        }
+      }
+      async doGetCredentials(roleName, metadataToken) {
         const builder = http_1.Request.builder().withMethod("GET").withProtocol(
           "http",
         ).withHost("100.100.100.200").withPath(
@@ -26049,7 +27185,6 @@ var require_ecs_ram_role = __commonJS({
         ).withReadTimeout(this.readTimeout || 1e3).withConnectTimeout(
           this.connectTimeout || 1e3,
         );
-        const metadataToken = await this.getMetadataToken();
         if (metadataToken !== null) {
           builder.withHeaders({
             "x-aliyun-ecs-metadata-token": metadataToken,
@@ -26140,9 +27275,630 @@ var require_ecs_ram_role = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/cli_profile.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/cloud_sso.js
+var require_cloud_sso = __commonJS({
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/cloud_sso.js"(
+    exports,
+  ) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", {
+      value: true,
+    });
+    var session_1 = require_session();
+    var http_1 = require_http2();
+    var CloudSSOCredentialsProviderBuilder = class {
+      withSignInUrl(signInUrl) {
+        this.signInUrl = signInUrl;
+        return this;
+      }
+      withAccountId(accountId) {
+        this.accountId = accountId;
+        return this;
+      }
+      withAccessConfig(accessConfig) {
+        this.accessConfig = accessConfig;
+        return this;
+      }
+      withAccessToken(accessToken) {
+        this.accessToken = accessToken;
+        return this;
+      }
+      withAccessTokenExpire(accessTokenExpire) {
+        this.accessTokenExpire = accessTokenExpire;
+        return this;
+      }
+      withConnectTimeout(connectTimeout) {
+        this.connectTimeout = connectTimeout;
+        return this;
+      }
+      withReadTimeout(readTimeout) {
+        this.readTimeout = readTimeout;
+        return this;
+      }
+      build() {
+        const now = Math.floor(Date.now() / 1e3);
+        if (
+          !this.accessToken || !this.accessTokenExpire ||
+          this.accessTokenExpire - now <= 0
+        ) {
+          throw new Error(
+            "CloudSSO access token is empty or expired, please re-login with cli.",
+          );
+        }
+        if (!this.signInUrl || !this.accountId || !this.accessConfig) {
+          throw new Error(
+            "CloudSSO sign in url, account id, and access config cannot be empty.",
+          );
+        }
+        return new CloudSSOCredentialsProvider(this);
+      }
+    };
+    var CloudSSOCredentialsProvider = class
+      extends session_1.SessionCredentialProvider {
+      static builder() {
+        return new CloudSSOCredentialsProviderBuilder();
+      }
+      constructor(builder) {
+        super(session_1.STALE_TIME);
+        this.doRequest = http_1.doRequest;
+        this.refresher = this.getCredentialsInternal;
+        this.signInUrl = builder.signInUrl;
+        this.accountId = builder.accountId;
+        this.accessConfig = builder.accessConfig;
+        this.accessToken = builder.accessToken;
+        this.accessTokenExpire = builder.accessTokenExpire;
+        this.connectTimeout = builder.connectTimeout || 5e3;
+        this.readTimeout = builder.readTimeout || 1e4;
+        this.doRequest = http_1.doRequest;
+      }
+      getProviderName() {
+        return "cloud_sso";
+      }
+      async getCredentialsInternal() {
+        const url = new URL(this.signInUrl);
+        const body = JSON.stringify({
+          AccountId: this.accountId,
+          AccessConfigurationId: this.accessConfig,
+        });
+        const headers = {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${this.accessToken}`,
+        };
+        const request = http_1.Request.builder().withMethod("POST")
+          .withProtocol(url.protocol.replace(":", "")).withHost(url.host)
+          .withPath("/cloud-credentials").withHeaders(headers).withReadTimeout(
+            this.readTimeout,
+          ).withConnectTimeout(this.connectTimeout).build();
+        const response = await this.doRequest(request);
+        if (response.statusCode !== 200) {
+          throw new Error(
+            `get session token from CloudSSO failed: ${
+              response.body.toString("utf8")
+            }`,
+          );
+        }
+        let data;
+        try {
+          data = JSON.parse(response.body.toString("utf8"));
+        } catch (ex) {
+          throw new Error(
+            `get session token from CloudSSO failed, unmarshal fail: ${
+              response.body.toString("utf8")
+            }`,
+          );
+        }
+        if (!data || !data.CloudCredential) {
+          throw new Error(
+            "get session token from CloudSSO failed, fail to get credentials",
+          );
+        }
+        const { AccessKeyId, AccessKeySecret, SecurityToken, Expiration } =
+          data.CloudCredential;
+        if (!AccessKeyId || !AccessKeySecret || !SecurityToken) {
+          throw new Error(
+            "get session token from CloudSSO failed, fail to get credentials",
+          );
+        }
+        return new session_1.Session(
+          AccessKeyId,
+          AccessKeySecret,
+          SecurityToken,
+          Expiration,
+        );
+      }
+    };
+    exports.default = CloudSSOCredentialsProvider;
+  },
+});
+
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/oauth.js
+var require_oauth = __commonJS({
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/oauth.js"(
+    exports,
+  ) {
+    "use strict";
+    var __createBinding = exports && exports.__createBinding ||
+      (Object.create
+        ? function (o, m, k, k2) {
+          if (k2 === void 0) k2 = k;
+          var desc = Object.getOwnPropertyDescriptor(m, k);
+          if (
+            !desc ||
+            ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)
+          ) {
+            desc = {
+              enumerable: true,
+              get: function () {
+                return m[k];
+              },
+            };
+          }
+          Object.defineProperty(o, k2, desc);
+        }
+        : function (o, m, k, k2) {
+          if (k2 === void 0) k2 = k;
+          o[k2] = m[k];
+        });
+    var __setModuleDefault = exports && exports.__setModuleDefault ||
+      (Object.create
+        ? function (o, v) {
+          Object.defineProperty(o, "default", {
+            enumerable: true,
+            value: v,
+          });
+        }
+        : function (o, v) {
+          o["default"] = v;
+        });
+    var __importStar = exports && exports.__importStar || function (mod) {
+      if (mod && mod.__esModule) return mod;
+      var result = {};
+      if (mod != null) {
+        for (var k in mod) {
+          if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) {
+            __createBinding(result, mod, k);
+          }
+        }
+      }
+      __setModuleDefault(result, mod);
+      return result;
+    };
+    Object.defineProperty(exports, "__esModule", {
+      value: true,
+    });
+    var session_1 = require_session();
+    var http_1 = require_http2();
+    var utils = __importStar(require_utils2());
+    var OAuthCredentialsProviderBuilder = class {
+      withClientId(clientId) {
+        this.clientId = clientId;
+        return this;
+      }
+      withSignInUrl(signInUrl) {
+        this.signInUrl = signInUrl;
+        return this;
+      }
+      withRefreshToken(refreshToken) {
+        this.refreshToken = refreshToken;
+        return this;
+      }
+      withAccessToken(accessToken) {
+        this.accessToken = accessToken;
+        return this;
+      }
+      withAccessTokenExpire(accessTokenExpire) {
+        this.accessTokenExpire = accessTokenExpire;
+        return this;
+      }
+      withConnectTimeout(connectTimeout) {
+        this.connectTimeout = connectTimeout;
+        return this;
+      }
+      withReadTimeout(readTimeout) {
+        this.readTimeout = readTimeout;
+        return this;
+      }
+      withTokenUpdateCallback(callback) {
+        this.tokenUpdateCallback = callback;
+        return this;
+      }
+      build() {
+        if (!this.clientId) {
+          throw new Error("the clientId is empty");
+        }
+        if (!this.signInUrl) {
+          throw new Error("the url for sign-in is empty");
+        }
+        return new OAuthCredentialsProvider(this);
+      }
+    };
+    var OAuthCredentialsProvider = class
+      extends session_1.SessionCredentialProvider {
+      static builder() {
+        return new OAuthCredentialsProviderBuilder();
+      }
+      constructor(builder) {
+        super(session_1.STALE_TIME);
+        this.doRequest = http_1.doRequest;
+        this.refresher = this.getCredentialsInternal;
+        this.clientId = builder.clientId;
+        this.signInUrl = builder.signInUrl;
+        this.refreshToken = builder.refreshToken;
+        this.accessToken = builder.accessToken;
+        this.accessTokenExpire = builder.accessTokenExpire;
+        this.connectTimeout = builder.connectTimeout || 5e3;
+        this.readTimeout = builder.readTimeout || 1e4;
+        this.tokenUpdateCallback = builder.tokenUpdateCallback;
+        this.doRequest = http_1.doRequest;
+      }
+      getProviderName() {
+        return "oauth";
+      }
+      async tryRefreshOAuthToken() {
+        const url = new URL(this.signInUrl);
+        const bodyForm = {
+          "grant_type": "refresh_token",
+          "refresh_token": this.refreshToken,
+          "client_id": this.clientId,
+          "Timestamp": utils.timestamp(),
+        };
+        const headers = {
+          "Content-Type": "application/x-www-form-urlencoded",
+        };
+        const request = http_1.Request.builder().withMethod("POST")
+          .withProtocol(url.protocol.replace(":", "")).withHost(url.host)
+          .withPath("/v1/token").withHeaders(headers).withBodyForm(bodyForm)
+          .withReadTimeout(this.readTimeout).withConnectTimeout(
+            this.connectTimeout,
+          ).build();
+        const response = await this.doRequest(request);
+        if (response.statusCode !== 200) {
+          throw new Error(
+            `failed to refresh OAuth token, status code: ${response.statusCode}`,
+          );
+        }
+        let tokenResp;
+        try {
+          tokenResp = JSON.parse(response.body.toString("utf8"));
+        } catch (ex) {
+          throw new Error(
+            `failed to refresh OAuth token, unmarshal fail: ${
+              response.body.toString("utf8")
+            }`,
+          );
+        }
+        if (!tokenResp || !tokenResp.access_token || !tokenResp.refresh_token) {
+          throw new Error(
+            `failed to refresh OAuth token: ${response.body.toString("utf8")}`,
+          );
+        }
+        this.accessToken = tokenResp.access_token;
+        this.refreshToken = tokenResp.refresh_token;
+        this.accessTokenExpire = Math.floor(Date.now() / 1e3) +
+          (tokenResp.expires_in || 3600);
+      }
+      async getCredentialsInternal() {
+        const now = Math.floor(Date.now() / 1e3);
+        if (
+          this.refreshToken &&
+          (!this.accessToken || !this.accessTokenExpire ||
+            this.accessTokenExpire - now <= 1200)
+        ) {
+          await this.tryRefreshOAuthToken();
+        }
+        const url = new URL(this.signInUrl);
+        const headers = {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${this.accessToken}`,
+        };
+        const request = http_1.Request.builder().withMethod("POST")
+          .withProtocol(url.protocol.replace(":", "")).withHost(url.host)
+          .withPath("/v1/exchange").withHeaders(headers).withReadTimeout(
+            this.readTimeout,
+          ).withConnectTimeout(this.connectTimeout).build();
+        const response = await this.doRequest(request);
+        if (response.statusCode !== 200) {
+          throw new Error(
+            `get session token from OAuth failed: ${
+              response.body.toString("utf8")
+            }`,
+          );
+        }
+        let data;
+        try {
+          data = JSON.parse(response.body.toString("utf8"));
+        } catch (ex) {
+          throw new Error(
+            `get session token from OAuth failed, unmarshal fail: ${
+              response.body.toString("utf8")
+            }`,
+          );
+        }
+        if (
+          !data || !data.accessKeyId || !data.accessKeySecret ||
+          !data.securityToken
+        ) {
+          throw new Error(
+            `refresh session token from OAuth failed, fail to get credentials: ${
+              response.body.toString("utf8")
+            }`,
+          );
+        }
+        if (this.tokenUpdateCallback) {
+          try {
+            const stsExpire = data.expiration
+              ? Math.floor(new Date(data.expiration).getTime() / 1e3)
+              : 0;
+            await this.tokenUpdateCallback(
+              this.refreshToken,
+              this.accessToken,
+              data.accessKeyId,
+              data.accessKeySecret,
+              data.securityToken,
+              this.accessTokenExpire,
+              stsExpire,
+            );
+          } catch (e) {
+          }
+        }
+        return new session_1.Session(
+          data.accessKeyId,
+          data.accessKeySecret,
+          data.securityToken,
+          data.expiration,
+        );
+      }
+    };
+    exports.default = OAuthCredentialsProvider;
+  },
+});
+
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/utils/command.js
+var require_command = __commonJS({
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/utils/command.js"(
+    exports,
+  ) {
+    "use strict";
+    Object.defineProperty(exports, "__esModule", {
+      value: true,
+    });
+    exports.splitProcessCommand = void 0;
+    function splitProcessCommand(
+      command,
+      windows = process.platform === "win32",
+    ) {
+      const input = (command || "").trim();
+      if (!input) {
+        throw new Error("process_command is empty");
+      }
+      const args = [];
+      let current = "";
+      let inSingle = false;
+      let inDouble = false;
+      let hasToken = false;
+      const flush = () => {
+        if (hasToken) {
+          args.push(current);
+          current = "";
+          hasToken = false;
+        }
+      };
+      for (let i = 0; i < input.length; i++) {
+        const c = input[i];
+        if (inSingle) {
+          if (c === "'") {
+            inSingle = false;
+          } else {
+            current += c;
+          }
+          continue;
+        }
+        if (inDouble) {
+          if (c === '"') {
+            inDouble = false;
+            continue;
+          }
+          if (c === "\\" && i + 1 < input.length) {
+            const next = input[i + 1];
+            if (windows) {
+              if (next === '"') {
+                current += next;
+                i++;
+                continue;
+              }
+            } else if (next === "\n") {
+              i++;
+              continue;
+            } else if (
+              next === '"' || next === "\\" || next === "$" || next === "`"
+            ) {
+              current += next;
+              i++;
+              continue;
+            }
+          }
+          current += c;
+          continue;
+        }
+        if (c === "\\") {
+          if (windows) {
+            hasToken = true;
+            current += c;
+            continue;
+          }
+          if (i + 1 >= input.length) {
+            throw new Error("invalid process_command: trailing backslash");
+          }
+          if (input[i + 1] === "\n") {
+            i++;
+            continue;
+          }
+          hasToken = true;
+          current += input[++i];
+          continue;
+        }
+        if (c === "'") {
+          inSingle = true;
+          hasToken = true;
+          continue;
+        }
+        if (c === '"') {
+          inDouble = true;
+          hasToken = true;
+          continue;
+        }
+        if (/\s/.test(c)) {
+          flush();
+          continue;
+        }
+        hasToken = true;
+        current += c;
+      }
+      if (inSingle || inDouble) {
+        throw new Error("invalid process_command: unclosed quote");
+      }
+      flush();
+      if (args.length === 0 || args[0] === "") {
+        throw new Error("process_command is empty");
+      }
+      return args;
+    }
+    exports.splitProcessCommand = splitProcessCommand;
+  },
+});
+
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/external.js
+var require_external = __commonJS({
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/external.js"(
+    exports,
+  ) {
+    "use strict";
+    var __importDefault = exports && exports.__importDefault || function (mod) {
+      return mod && mod.__esModule ? mod : {
+        "default": mod,
+      };
+    };
+    Object.defineProperty(exports, "__esModule", {
+      value: true,
+    });
+    var child_process_1 = __require("node:child_process");
+    var util_1 = __require("node:util");
+    var credentials_1 = __importDefault(require_credentials());
+    var command_1 = require_command();
+    var execFileAsync = (0, util_1.promisify)(child_process_1.execFile);
+    var EXPIRATION_SLOT_SECONDS = 180;
+    var ExternalCredentialsProviderBuilder = class {
+      withProcessCommand(processCommand) {
+        this.processCommand = processCommand;
+        return this;
+      }
+      withTimeout(timeout) {
+        this.timeout = timeout;
+        return this;
+      }
+      withCredentialUpdateCallback(callback) {
+        this.credentialUpdateCallback = callback;
+        return this;
+      }
+      build() {
+        if (!this.processCommand) {
+          throw new Error("process_command is empty");
+        }
+        return new ExternalCredentialsProvider(this);
+      }
+    };
+    var ExternalCredentialsProvider = class {
+      static builder() {
+        return new ExternalCredentialsProviderBuilder();
+      }
+      constructor(builder) {
+        this.expirationTimestamp = 0;
+        this.processCommand = builder.processCommand;
+        this.timeout = builder.timeout || 60 * 1e3;
+        this.credentialUpdateCallback = builder.credentialUpdateCallback;
+      }
+      getProviderName() {
+        return "external";
+      }
+      needUpdateCredential() {
+        if (!this.session) {
+          return true;
+        }
+        if (!this.expirationTimestamp) {
+          return true;
+        }
+        return this.expirationTimestamp - Math.floor(Date.now() / 1e3) <=
+          EXPIRATION_SLOT_SECONDS;
+      }
+      async getCredentialsInternal() {
+        const args = (0, command_1.splitProcessCommand)(this.processCommand);
+        let stdout;
+        try {
+          const result = await execFileAsync(args[0], args.slice(1), {
+            timeout: this.timeout,
+            env: process.env,
+          });
+          stdout = result.stdout;
+        } catch (ex) {
+          throw new Error(`failed to execute external command: ${ex.message}`);
+        }
+        let data;
+        try {
+          data = JSON.parse(stdout);
+        } catch (ex) {
+          throw new Error(
+            `failed to parse external command output: ${ex.message}`,
+          );
+        }
+        if (!data || !data.access_key_id || !data.access_key_secret) {
+          throw new Error(
+            "invalid credential response: access_key_id or access_key_secret is empty",
+          );
+        }
+        if (data.mode === "StsToken" && !data.sts_token) {
+          throw new Error(
+            "invalid StsToken credential response: sts_token is empty",
+          );
+        }
+        return data;
+      }
+      async getCredentials() {
+        if (this.needUpdateCredential()) {
+          const session = await this.getCredentialsInternal();
+          this.session = session;
+          this.expirationTimestamp = session.expiration
+            ? Math.floor(new Date(session.expiration).getTime() / 1e3)
+            : 0;
+          if (Number.isNaN(this.expirationTimestamp)) {
+            this.expirationTimestamp = 0;
+          }
+          if (this.credentialUpdateCallback) {
+            try {
+              await this.credentialUpdateCallback(
+                session.access_key_id,
+                session.access_key_secret,
+                session.sts_token,
+                this.expirationTimestamp,
+              );
+            } catch (e) {
+            }
+          }
+        }
+        return credentials_1.default.builder().withAccessKeyId(
+          this.session.access_key_id,
+        ).withAccessKeySecret(this.session.access_key_secret).withSecurityToken(
+          this.session.sts_token,
+        ).withProviderName(this.getProviderName()).build();
+      }
+    };
+    exports.default = ExternalCredentialsProvider;
+  },
+});
+
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/cli_profile.js
 var require_cli_profile = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/cli_profile.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/cli_profile.js"(
     exports,
   ) {
     "use strict";
@@ -26165,7 +27921,19 @@ var require_cli_profile = __commonJS({
     var ram_role_arn_1 = __importDefault(require_ram_role_arn());
     var oidc_role_arn_1 = __importDefault(require_oidc_role_arn());
     var ecs_ram_role_1 = __importDefault(require_ecs_ram_role());
+    var cloud_sso_1 = __importDefault(require_cloud_sso());
+    var oauth_1 = __importDefault(require_oauth());
+    var external_1 = __importDefault(require_external());
     var readFileAsync = (0, util_1.promisify)(fs_1.readFile);
+    var writeFileAsync = (0, util_1.promisify)(fs_1.writeFile);
+    var OAUTH_BASE_URL_MAP = {
+      "CN": "https://oauth.aliyun.com",
+      "INTL": "https://oauth.alibabacloud.com",
+    };
+    var OAUTH_CLIENT_MAP = {
+      "CN": "4038181954557748008",
+      "INTL": "4103531455503354461",
+    };
     var CLIProfileCredentialsProviderBuilder = class {
       build() {
         if (!this.profileName) {
@@ -26223,6 +27991,101 @@ var require_cli_profile = __commonJS({
         this.homedir = os_1.default.homedir();
         this.profileName = builder.profileName;
       }
+      createOAuthTokenUpdateCallback(conf, profileName) {
+        return async (
+          refreshToken,
+          accessToken,
+          accessKeyId,
+          accessKeySecret,
+          securityToken,
+          accessTokenExpire,
+          stsExpire,
+        ) => {
+          try {
+            const cfgPath = path_1.default.join(
+              this.homedir,
+              ".aliyun",
+              "config.json",
+            );
+            const content = await readFileAsync(cfgPath, "utf8");
+            const config = JSON.parse(content);
+            if (!config || !config.profiles) return;
+            const oauthProfile = this.findOAuthProfile(config, profileName);
+            if (!oauthProfile) return;
+            oauthProfile.oauth_refresh_token = refreshToken;
+            oauthProfile.oauth_access_token = accessToken;
+            oauthProfile.oauth_access_token_expire = accessTokenExpire;
+            oauthProfile.access_key_id = accessKeyId;
+            oauthProfile.access_key_secret = accessKeySecret;
+            oauthProfile.sts_token = securityToken;
+            oauthProfile.sts_expiration = stsExpire;
+            await writeFileAsync(
+              cfgPath,
+              JSON.stringify(config, null, 4),
+              "utf8",
+            );
+          } catch (e) {
+          }
+        };
+      }
+      findOAuthProfile(conf, profileName) {
+        for (const p of conf.profiles) {
+          if (p.name === profileName) {
+            if (p.mode === "OAuth") return p;
+            if (p.source_profile) {
+              return this.findOAuthProfile(conf, p.source_profile);
+            }
+            return null;
+          }
+        }
+        return null;
+      }
+      createExternalCredentialUpdateCallback(conf, profileName) {
+        return async (
+          accessKeyId,
+          accessKeySecret,
+          securityToken,
+          expiration,
+        ) => {
+          try {
+            const cfgPath = path_1.default.join(
+              this.homedir,
+              ".aliyun",
+              "config.json",
+            );
+            const content = await readFileAsync(cfgPath, "utf8");
+            const config = JSON.parse(content);
+            if (!config || !config.profiles) return;
+            const externalProfile = this.findExternalProfile(
+              config,
+              profileName,
+            );
+            if (!externalProfile) return;
+            externalProfile.access_key_id = accessKeyId;
+            externalProfile.access_key_secret = accessKeySecret;
+            externalProfile.sts_token = securityToken;
+            externalProfile.sts_expiration = expiration;
+            await writeFileAsync(
+              cfgPath,
+              JSON.stringify(config, null, 4),
+              "utf8",
+            );
+          } catch (e) {
+          }
+        };
+      }
+      findExternalProfile(conf, profileName) {
+        for (const p of conf.profiles) {
+          if (p.name === profileName) {
+            if (p.mode === "External") return p;
+            if (p.source_profile) {
+              return this.findExternalProfile(conf, p.source_profile);
+            }
+            return null;
+          }
+        }
+        return null;
+      }
       getCredentialsProvider(conf, profileName) {
         const p = getProfile(conf, profileName);
         switch (p.mode) {
@@ -26277,6 +28140,36 @@ var require_cli_profile = __commonJS({
               p.sts_region,
             ).build();
           }
+          case "CloudSSO":
+            return cloud_sso_1.default.builder().withSignInUrl(
+              p.cloud_sso_sign_in_url,
+            ).withAccountId(p.cloud_sso_account_id).withAccessConfig(
+              p.cloud_sso_access_config,
+            ).withAccessToken(p.access_token).withAccessTokenExpire(
+              p.cloud_sso_access_token_expire,
+            ).build();
+          case "OAuth": {
+            const siteType = (p.oauth_site_type || "").toUpperCase();
+            const oauthSignInUrl = OAUTH_BASE_URL_MAP[siteType];
+            if (!oauthSignInUrl) {
+              throw new Error("invalid OAuth site type, support CN or INTL");
+            }
+            const oauthClientId = OAUTH_CLIENT_MAP[siteType];
+            return oauth_1.default.builder().withSignInUrl(oauthSignInUrl)
+              .withClientId(oauthClientId).withRefreshToken(
+                p.oauth_refresh_token,
+              ).withAccessToken(p.oauth_access_token).withAccessTokenExpire(
+                p.oauth_access_token_expire,
+              ).withTokenUpdateCallback(
+                this.createOAuthTokenUpdateCallback(conf, profileName),
+              ).build();
+          }
+          case "External":
+            return external_1.default.builder().withProcessCommand(
+              p.process_command,
+            ).withCredentialUpdateCallback(
+              this.createExternalCredentialUpdateCallback(conf, profileName),
+            ).build();
           default:
             throw new Error(`unsupported profile mode '${p.mode}'`);
         }
@@ -26288,7 +28181,8 @@ var require_cli_profile = __commonJS({
           }
           const cfgPath = path_1.default.join(
             this.homedir,
-            ".aliyun/config.json",
+            ".aliyun",
+            "config.json",
           );
           const conf = await getConfiguration(cfgPath);
           const profileName = this.profileName || conf.current;
@@ -26311,9 +28205,9 @@ var require_cli_profile = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/env.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/env.js
 var require_env = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/env.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/env.js"(
     exports,
   ) {
     "use strict";
@@ -26363,9 +28257,9 @@ var require_env = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/uri.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/uri.js
 var require_uri = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/uri.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/uri.js"(
     exports,
   ) {
     "use strict";
@@ -26459,9 +28353,9 @@ var require_uri = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/profile.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/profile.js
 var require_profile = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/profile.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/profile.js"(
     exports,
   ) {
     "use strict";
@@ -26564,9 +28458,9 @@ var require_profile = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/default.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/default.js
 var require_default = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/providers/default.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/providers/default.js"(
     exports,
   ) {
     "use strict";
@@ -26677,9 +28571,9 @@ var require_default = __commonJS({
   },
 });
 
-// node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/client.js
+// node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/client.js
 var require_client2 = __commonJS({
-  "node_modules/.deno/@alicloud+credentials@2.4.4/node_modules/@alicloud/credentials/dist/src/client.js"(
+  "node_modules/.deno/@alicloud+credentials@2.4.7/node_modules/@alicloud/credentials/dist/src/client.js"(
     exports,
   ) {
     "use strict";
@@ -26953,10 +28847,10 @@ var require_client2 = __commonJS({
   },
 });
 
-// node_modules/.deno/@actions+core@3.0.0/node_modules/@actions/core/lib/command.js
+// node_modules/.deno/@actions+core@3.0.1/node_modules/@actions/core/lib/command.js
 import * as os from "node:os";
 
-// node_modules/.deno/@actions+core@3.0.0/node_modules/@actions/core/lib/utils.js
+// node_modules/.deno/@actions+core@3.0.1/node_modules/@actions/core/lib/utils.js
 function toCommandValue(input) {
   if (input === null || input === void 0) {
     return "";
@@ -26979,7 +28873,7 @@ function toCommandProperties(annotationProperties) {
   };
 }
 
-// node_modules/.deno/@actions+core@3.0.0/node_modules/@actions/core/lib/command.js
+// node_modules/.deno/@actions+core@3.0.1/node_modules/@actions/core/lib/command.js
 function issueCommand(command, properties, message) {
   const cmd = new Command(command, properties, message);
   process.stdout.write(cmd.toString() + os.EOL);
@@ -27033,7 +28927,7 @@ function escapeProperty(s) {
   ).replace(/:/g, "%3A").replace(/,/g, "%2C");
 }
 
-// node_modules/.deno/@actions+core@3.0.0/node_modules/@actions/core/lib/file-command.js
+// node_modules/.deno/@actions+core@3.0.1/node_modules/@actions/core/lib/file-command.js
 import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as os2 from "node:os";
@@ -27067,15 +28961,15 @@ function prepareKeyValueMessage(key, value) {
   return `${key}<<${delimiter3}${os2.EOL}${convertedValue}${os2.EOL}${delimiter3}`;
 }
 
-// node_modules/.deno/@actions+core@3.0.0/node_modules/@actions/core/lib/core.js
+// node_modules/.deno/@actions+core@3.0.1/node_modules/@actions/core/lib/core.js
 import * as os5 from "node:os";
 import * as path5 from "node:path";
 
-// node_modules/.deno/@actions+http-client@4.0.0/node_modules/@actions/http-client/lib/index.js
+// node_modules/.deno/@actions+http-client@4.0.1/node_modules/@actions/http-client/lib/index.js
 import * as http from "node:http";
 import * as https from "node:https";
 
-// node_modules/.deno/@actions+http-client@4.0.0/node_modules/@actions/http-client/lib/proxy.js
+// node_modules/.deno/@actions+http-client@4.0.1/node_modules/@actions/http-client/lib/proxy.js
 function getProxyUrl(reqUrl) {
   const usingSsl = reqUrl.protocol === "https:";
   if (checkBypass(reqUrl)) {
@@ -27162,7 +29056,7 @@ var DecodedURL = class extends URL {
   }
 };
 
-// node_modules/.deno/@actions+http-client@4.0.0/node_modules/@actions/http-client/lib/index.js
+// node_modules/.deno/@actions+http-client@4.0.1/node_modules/@actions/http-client/lib/index.js
 var tunnel = __toESM(require_tunnel2());
 var import_undici = __toESM(require_undici());
 var __awaiter = function (thisArg, _arguments, P, generator) {
@@ -27916,7 +29810,7 @@ var HttpClient = class {
 var lowercaseKeys = (obj) =>
   Object.keys(obj).reduce((c, k) => (c[k.toLowerCase()] = obj[k], c), {});
 
-// node_modules/.deno/@actions+http-client@4.0.0/node_modules/@actions/http-client/lib/auth.js
+// node_modules/.deno/@actions+http-client@4.0.1/node_modules/@actions/http-client/lib/auth.js
 var __awaiter2 = function (thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function (resolve3) {
@@ -27969,7 +29863,7 @@ var BearerCredentialHandler = class {
   }
 };
 
-// node_modules/.deno/@actions+core@3.0.0/node_modules/@actions/core/lib/oidc-utils.js
+// node_modules/.deno/@actions+core@3.0.1/node_modules/@actions/core/lib/oidc-utils.js
 var __awaiter3 = function (thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function (resolve3) {
@@ -28066,7 +29960,7 @@ var OidcClient = class _OidcClient {
   }
 };
 
-// node_modules/.deno/@actions+core@3.0.0/node_modules/@actions/core/lib/summary.js
+// node_modules/.deno/@actions+core@3.0.1/node_modules/@actions/core/lib/summary.js
 import { EOL as EOL3 } from "node:os";
 import { constants, promises } from "node:fs";
 var __awaiter4 = function (thisArg, _arguments, P, generator) {
@@ -28411,10 +30305,10 @@ var Summary = class {
 };
 var _summary = new Summary();
 
-// node_modules/.deno/@actions+core@3.0.0/node_modules/@actions/core/lib/path-utils.js
+// node_modules/.deno/@actions+core@3.0.1/node_modules/@actions/core/lib/path-utils.js
 import * as path from "node:path";
 
-// node_modules/.deno/@actions+core@3.0.0/node_modules/@actions/core/lib/platform.js
+// node_modules/.deno/@actions+core@3.0.1/node_modules/@actions/core/lib/platform.js
 import os4 from "node:os";
 
 // node_modules/.deno/@actions+exec@3.0.0/node_modules/@actions/exec/lib/exec.js
@@ -28454,11 +30348,11 @@ var READONLY = fs2.constants.O_RDONLY;
 import { setTimeout as setTimeout2 } from "node:timers";
 var IS_WINDOWS2 = process.platform === "win32";
 
-// node_modules/.deno/@actions+core@3.0.0/node_modules/@actions/core/lib/platform.js
+// node_modules/.deno/@actions+core@3.0.1/node_modules/@actions/core/lib/platform.js
 var platform = os4.platform();
 var arch = os4.arch();
 
-// node_modules/.deno/@actions+core@3.0.0/node_modules/@actions/core/lib/core.js
+// node_modules/.deno/@actions+core@3.0.1/node_modules/@actions/core/lib/core.js
 var __awaiter5 = function (thisArg, _arguments, P, generator) {
   function adopt(value) {
     return value instanceof P ? value : new P(function (resolve3) {
@@ -28531,9 +30425,6 @@ function notice(message, properties = {}) {
     message instanceof Error ? message.toString() : message,
   );
 }
-function info(message) {
-  process.stdout.write(message + os5.EOL);
-}
 function startGroup(name) {
   issue("group", name);
 }
@@ -28572,27 +30463,287 @@ var STATE_ACCESS_KEY_ID = "pre-access-key-id";
 var STATE_ACCESS_KEY_SECRET = "pre-access-key-secret";
 var STATE_SECURITY_TOKEN = "pre-security-token";
 
+// src/logger.ts
+var import_ernest_logger = __toESM(require_ernest_logger());
+var ACTION_LOG_PREFIX = "[Aliyun OSS CDN]";
+var actionLogger = (0, import_ernest_logger.createLogger)({
+  colorize: true,
+  emoji: true,
+  level: isDebug() ? "debug" : "info",
+  prefix: ACTION_LOG_PREFIX,
+  time: true,
+});
+function debug2(message) {
+  actionLogger.debug(message);
+}
+function info(message) {
+  actionLogger.info(message);
+}
+function start(message) {
+  actionLogger.start(message);
+}
+function success(message) {
+  actionLogger.success(message);
+}
+function fail(message) {
+  setFailed(`${ACTION_LOG_PREFIX} ${message}`);
+}
+
 // src/oidc.ts
 import { mkdtemp, rm as rm2, writeFile as writeFile2 } from "node:fs/promises";
 import os6 from "node:os";
-import { join as join3 } from "node:path";
-var import_credentials = __toESM(require_client2());
+import { join as join4 } from "node:path";
+var import_alicloud_credentials = __toESM(require_client2());
+
+// deno:https://jsr.io/@std/encoding/1.0.11/_validate_binary_like.ts
+var encoder = new TextEncoder();
+
+// deno:https://jsr.io/@std/encoding/1.0.11/_common32.ts
+var padding = "=".charCodeAt(0);
+var alphabet = {
+  base32: new TextEncoder().encode("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"),
+  base32hex: new TextEncoder().encode("0123456789ABCDEFGHIJKLMNOPQRSTUV"),
+  base32crockford: new TextEncoder().encode("0123456789ABCDEFGHJKMNPQRSTVWXYZ"),
+};
+var rAlphabet = {
+  base32: new Uint8Array(128).fill(32),
+  base32hex: new Uint8Array(128).fill(32),
+  base32crockford: new Uint8Array(128).fill(32),
+};
+alphabet.base32.forEach((byte, i) => rAlphabet.base32[byte] = i);
+alphabet.base32hex.forEach((byte, i) => rAlphabet.base32hex[byte] = i);
+alphabet.base32crockford.forEach((byte, i) =>
+  rAlphabet.base32crockford[byte] = i
+);
+
+// deno:https://jsr.io/@std/encoding/1.0.11/base32.ts
+var padding2 = "=".charCodeAt(0);
+var alphabet2 = new TextEncoder().encode("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567");
+var rAlphabet2 = new Uint8Array(128).fill(32);
+alphabet2.forEach((byte, i) => rAlphabet2[byte] = i);
+
+// deno:https://jsr.io/@std/encoding/1.0.11/base58.ts
+var base58alphabet =
+  "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz".split("");
+
+// deno:https://jsr.io/@std/encoding/1.0.11/_common64.ts
+var padding3 = "=".charCodeAt(0);
+var alphabet3 = {
+  base64: new TextEncoder().encode(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
+  ),
+  base64url: new TextEncoder().encode(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",
+  ),
+};
+var rAlphabet3 = {
+  base64: new Uint8Array(128).fill(64),
+  base64url: new Uint8Array(128).fill(64),
+};
+alphabet3.base64.forEach((byte, i) => rAlphabet3.base64[byte] = i);
+alphabet3.base64url.forEach((byte, i) => rAlphabet3.base64url[byte] = i);
+function decode2(buffer, i, o, alphabet8, padding6) {
+  for (let x = buffer.length - 2; x < buffer.length; ++x) {
+    if (buffer[x] === padding6) {
+      for (let y = x + 1; y < buffer.length; ++y) {
+        if (buffer[y] !== padding6) {
+          throw new TypeError(
+            `Cannot decode input as base64: Invalid character (${
+              String.fromCharCode(buffer[y])
+            })`,
+          );
+        }
+      }
+      buffer = buffer.subarray(0, x);
+      break;
+    }
+  }
+  if ((buffer.length - o) % 4 === 1) {
+    throw new RangeError(
+      `Cannot decode input as base64: Length (${
+        buffer.length - o
+      }), excluding padding, must not have a remainder of 1 when divided by 4`,
+    );
+  }
+  i += 3;
+  for (; i < buffer.length; i += 4) {
+    const x = getByte(buffer[i - 3], alphabet8) << 18 |
+      getByte(buffer[i - 2], alphabet8) << 12 |
+      getByte(buffer[i - 1], alphabet8) << 6 | getByte(buffer[i], alphabet8);
+    buffer[o++] = x >> 16;
+    buffer[o++] = x >> 8 & 255;
+    buffer[o++] = x & 255;
+  }
+  switch (i) {
+    case buffer.length + 1: {
+      const x = getByte(buffer[i - 3], alphabet8) << 18 |
+        getByte(buffer[i - 2], alphabet8) << 12;
+      buffer[o++] = x >> 16;
+      break;
+    }
+    case buffer.length: {
+      const x = getByte(buffer[i - 3], alphabet8) << 18 |
+        getByte(buffer[i - 2], alphabet8) << 12 |
+        getByte(buffer[i - 1], alphabet8) << 6;
+      buffer[o++] = x >> 16;
+      buffer[o++] = x >> 8 & 255;
+      break;
+    }
+  }
+  return o;
+}
+function getByte(char, alphabet8) {
+  const byte = alphabet8[char] ?? 64;
+  if (byte === 64) {
+    throw new TypeError(
+      `Cannot decode input as base64: Invalid character (${
+        String.fromCharCode(char)
+      })`,
+    );
+  }
+  return byte;
+}
+
+// deno:https://jsr.io/@std/encoding/1.0.11/base64.ts
+var padding4 = "=".charCodeAt(0);
+var alphabet4 = new TextEncoder().encode(
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
+);
+var rAlphabet4 = new Uint8Array(128).fill(64);
+alphabet4.forEach((byte, i) => rAlphabet4[byte] = i);
+
+// deno:https://jsr.io/@std/encoding/1.0.11/base64url.ts
+var padding5 = "=".charCodeAt(0);
+var alphabet5 = new TextEncoder().encode(
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",
+);
+var rAlphabet5 = new Uint8Array(128).fill(64);
+alphabet5.forEach((byte, i) => rAlphabet5[byte] = i);
+function decodeBase64Url(b64url) {
+  const output = new TextEncoder().encode(b64url);
+  return new Uint8Array(
+    output.buffer.transfer(decode2(output, 0, 0, rAlphabet5, padding5)),
+  );
+}
+
+// deno:https://jsr.io/@std/encoding/1.0.11/_common16.ts
+var alphabet6 = new TextEncoder().encode("0123456789abcdef");
+var rAlphabet6 = new Uint8Array(128).fill(16);
+alphabet6.forEach((byte, i) => rAlphabet6[byte] = i);
+new TextEncoder().encode("ABCDEF").forEach((byte, i) =>
+  rAlphabet6[byte] = i + 10
+);
+
+// deno:https://jsr.io/@std/encoding/1.0.11/hex.ts
+var alphabet7 = new TextEncoder().encode("0123456789abcdef");
+var rAlphabet7 = new Uint8Array(128).fill(16);
+alphabet7.forEach((byte, i) => rAlphabet7[byte] = i);
+new TextEncoder().encode("ABCDEF").forEach((byte, i) =>
+  rAlphabet7[byte] = i + 10
+);
+
+// deno:https://jsr.io/@std/encoding/1.0.11/varint.ts
+var AB = new ArrayBuffer(8);
+var U32_VIEW = new Uint32Array(AB);
+var U64_VIEW = new BigUint64Array(AB);
+
+// src/shared.ts
+import { lstat as lstat2, readdir as readdir2 } from "node:fs/promises";
+import {
+  join as join3,
+  relative as relative2,
+  resolve as resolve2,
+} from "node:path";
+
+// deno:https://jsr.io/@std/async/1.5.0/channel.ts
+var RESOLVED = Promise.resolve();
+var EMPTY_RESULT = Object.freeze({
+  state: "empty",
+});
+var CLOSED_RESULT = Object.freeze({
+  state: "closed",
+});
+
+// deno:https://jsr.io/@std/async/1.5.0/delay.ts
+var I32_MAX = 2 ** 31 - 1;
+
+// src/_shared-utils.ts
+function resolveDefaultConstructor(moduleExport, moduleName) {
+  let current = moduleExport;
+  for (
+    let depth = 0;
+    depth < 3 && current !== null && current !== void 0;
+    depth++
+  ) {
+    if (typeof current === "function") {
+      return current;
+    }
+    current = current.default;
+  }
+  throw new Error(
+    `Unable to resolve the default export of '${moduleName}' as a constructor`,
+  );
+}
+function parsePositiveIntegerValue(name, value, defaultValue, max) {
+  if (value === void 0) {
+    return defaultValue;
+  }
+  if (!/^\d+$/.test(value)) {
+    throw new Error(`'${name}' must be a positive integer`);
+  }
+  const parsed = Number.parseInt(value, 10);
+  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+    throw new Error(`'${name}' must be a positive integer`);
+  }
+  if (max !== void 0 && parsed > max) {
+    throw new Error(`'${name}' must be <= ${max}`);
+  }
+  return parsed;
+}
+
+// src/shared.ts
+function getOptionalInput(name) {
+  const value = getInput(name, {
+    required: false,
+  }).trim();
+  return value === "" ? void 0 : value;
+}
+function emitDebugNotice(title, message, properties) {
+  if (!isDebug()) {
+    return;
+  }
+  notice(
+    message,
+    properties
+      ? {
+        title,
+        ...properties,
+      }
+      : {
+        title,
+      },
+  );
+}
+
+// src/oidc.ts
 var DEFAULT_ROLE_SESSION_EXPIRATION = 900;
 var DEFAULT_ROLE_SESSION_NAME = "github-action-session";
 var DEFAULT_STS_REFRESH_INTERVAL_SECONDS = 300;
 var MAX_ROLE_SESSION_EXPIRATION = 43200;
 var MIN_ROLE_SESSION_EXPIRATION = 900;
-var CredentialClientCtor = import_credentials.default;
+var textDecoder = new TextDecoder();
+var CredentialClientCtor = resolveDefaultConstructor(
+  import_alicloud_credentials.default,
+  "@alicloud/credentials",
+);
 function decodeJwtPayload(idToken) {
   const parts = idToken.split(".");
   const encodedPayload = parts[1];
   if (!encodedPayload) {
     return void 0;
   }
-  const paddedPayload = encodedPayload.replace(/-/g, "+").replace(/_/g, "/")
-    .padEnd(Math.ceil(encodedPayload.length / 4) * 4, "=");
   try {
-    const payloadJson = atob(paddedPayload);
+    const payloadJson = textDecoder.decode(decodeBase64Url(encodedPayload));
     const payload = JSON.parse(payloadJson);
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
       return void 0;
@@ -28605,11 +30756,11 @@ function decodeJwtPayload(idToken) {
 function debugGitHubIdTokenClaims(idToken) {
   const decodedPayload = decodeJwtPayload(idToken);
   if (!decodedPayload) {
-    debug("GitHub OIDC token payload decode failed");
+    debug2("GitHub OIDC token payload decode failed");
     return;
   }
   const formattedPayload = JSON.stringify(decodedPayload, null, 2);
-  debug(`GitHub OIDC token payload (decoded):
+  debug2(`GitHub OIDC token payload (decoded):
 ${formattedPayload}`);
 }
 function getRequiredInput(name) {
@@ -28617,27 +30768,8 @@ function getRequiredInput(name) {
     required: true,
   }).trim();
 }
-function getOptionalInput(name) {
-  const value = getInput(name, {
-    required: false,
-  }).trim();
-  return value === "" ? void 0 : value;
-}
-function parsePositiveInteger(name, value, defaultValue) {
-  if (!value) {
-    return defaultValue;
-  }
-  if (!/^\d+$/.test(value)) {
-    throw new Error(`'${name}' must be a positive integer`);
-  }
-  const parsed = Number.parseInt(value, 10);
-  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
-    throw new Error(`'${name}' must be a positive integer`);
-  }
-  return parsed;
-}
 function parseRoleSessionExpiration(value) {
-  const parsed = parsePositiveInteger(
+  const parsed = parsePositiveIntegerValue(
     "role-session-expiration",
     value,
     DEFAULT_ROLE_SESSION_EXPIRATION,
@@ -28665,7 +30797,7 @@ function parseRoleSessionName(value) {
   return roleSessionName;
 }
 function parseRefreshIntervalMs(value, roleSessionExpiration) {
-  const refreshIntervalSeconds = parsePositiveInteger(
+  const refreshIntervalSeconds = parsePositiveIntegerValue(
     "refresh-sts-token-interval-seconds",
     value,
     DEFAULT_STS_REFRESH_INTERVAL_SECONDS,
@@ -28705,9 +30837,7 @@ function normalizeCredential(credential) {
     !credential.accessKeyId || !credential.accessKeySecret ||
     !credential.securityToken
   ) {
-    throw new Error(
-      "Failed to resolve a complete credential set from Alibaba Cloud",
-    );
+    throw new Error("Failed to resolve a complete credential set from Aliyun");
   }
   return {
     accessKeyId: credential.accessKeyId,
@@ -28732,15 +30862,15 @@ async function resolveOidcCredential(inputs, options) {
     }
   }
   const temporaryTokenDirectory = await mkdtemp(
-    join3(os6.tmpdir(), "deploy-oss-oidc-"),
+    join4(os6.tmpdir(), "deploy-oss-oidc-"),
   );
-  const oidcTokenFilePath = join3(temporaryTokenDirectory, "token.jwt");
+  const oidcTokenFilePath = join4(temporaryTokenDirectory, "token.jwt");
   try {
     await writeFile2(oidcTokenFilePath, idToken, {
       mode: 384,
     });
     const credentialClient = new CredentialClientCtor(
-      new import_credentials.Config({
+      new import_alicloud_credentials.Config({
         type: "oidc_role_arn",
         roleArn: inputs.roleOidcArn,
         oidcProviderArn: inputs.oidcProviderArn,
@@ -28758,39 +30888,13 @@ async function resolveOidcCredential(inputs, options) {
   }
 }
 
-// src/shared.ts
-import { lstat as lstat2, readdir as readdir2 } from "node:fs/promises";
-import {
-  join as join4,
-  relative as relative2,
-  resolve as resolve2,
-} from "node:path";
-function emitDebugNotice(title, message, properties) {
-  if (!isDebug()) {
-    return;
-  }
-  notice(
-    message,
-    properties
-      ? {
-        title,
-        ...properties,
-      }
-      : {
-        title,
-      },
-  );
-}
-
 // src/pre.ts
 async function run() {
   const inputs = parseOidcInputs();
   const credential = await group(
-    "Resolving Alibaba Cloud credentials via GitHub OIDC",
+    "Resolving Aliyun credentials via GitHub OIDC",
     async () => {
-      info(
-        "Resolving Alibaba Cloud credentials with GitHub OIDC role assumption",
-      );
+      start("Resolving Aliyun credentials with GitHub OIDC role assumption");
       return await resolveOidcCredential(inputs, {
         debugGitHubIdTokenClaims: true,
       });
@@ -28808,14 +30912,14 @@ async function run() {
       inputs.refreshStsTokenIntervalMs / 1e3
     }, audience=${inputs.audience ?? "(default)"}`,
   );
-  info("Alibaba Cloud credentials resolved and stored in action state");
+  success("Aliyun credentials resolved and stored in action state");
 }
 run().catch((error2) => {
   if (error2 instanceof Error) {
-    setFailed(error2.message);
+    fail(error2.message);
     return;
   }
-  setFailed(String(error2));
+  fail(String(error2));
 });
 export { run };
 /*! Bundled license information:

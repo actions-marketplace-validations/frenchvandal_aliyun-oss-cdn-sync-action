@@ -1,21 +1,25 @@
-import { debug, getState, group, info, summary, warning } from "@actions/core";
-type SummaryTableRow = Array<{ data: string; header?: boolean } | string>;
-import * as Cdn from "@alicloud/cdn20180510";
-import * as AliOssModule from "ali-oss";
+import { getState, group, summary } from "npm/actions-core";
+import * as Cdn from "npm/alicloud-cdn20180510";
+import * as AliOssModule from "npm/ali-oss";
+import { chunk } from "jsr/collections";
 
 import {
   ApiRateLimiter,
   buildFileUrl,
   collectLocalObjectKeys,
   emitDebugNotice,
+  errorMessage,
   getOptionalInput,
   parseBooleanInput,
   parseOssBaseInputs,
-  resolveCredentials,
-  resolveCredentialsFromState,
+  parseQuota,
+  requireCredentialsFromState,
+  resolveDefaultConstructor,
   resolveOssEndpoint,
+  selectByQuota,
 } from "./shared.ts";
 import { saveLocalCache } from "./cache.ts";
+import { debug, info, network, success, warning } from "./logger.ts";
 import {
   type OidcInputs,
   parseOidcInputs,
@@ -24,8 +28,12 @@ import {
 import {
   STATE_CDN_PRELOAD_TASK_IDS,
   STATE_CDN_REFRESH_TASK_IDS,
+  STATE_CLEANUP_SAFE,
+  STATE_MAIN_COMPLETED,
 } from "./constants.ts";
+import type { Credentials } from "./shared.ts";
 
+type SummaryTableRow = Array<{ data: string; header?: boolean } | string>;
 type OSSClient = {
   list(query: {
     prefix?: string;
@@ -66,14 +74,13 @@ type CdnClient = {
   }>;
 };
 
-// deno-lint-ignore no-explicit-any
-const OssClientCtor = (AliOssModule as any).default as new (
-  config: Record<string, unknown>,
-) => OSSClient;
+const OssClientCtor = resolveDefaultConstructor<
+  new (config: Record<string, unknown>) => OSSClient
+>(AliOssModule, "ali-oss");
 
-const CdnClientCtor = Cdn.default as unknown as new (
-  config: Record<string, unknown>,
-) => CdnClient;
+const CdnClientCtor = resolveDefaultConstructor<
+  new (config: Record<string, unknown>) => CdnClient
+>(Cdn, "@alicloud/cdn20180510");
 const DescribeRefreshQuotaRequestCtor = Cdn
   .DescribeRefreshQuotaRequest as unknown as new (
     map?: Record<string, unknown>,
@@ -87,7 +94,7 @@ const RefreshObjectCachesRequestCtor = Cdn
     map?: Record<string, unknown>,
   ) => unknown;
 
-// Alibaba Cloud CDN API accepts at most 100 URLs per refresh/preload request.
+// Aliyun CDN API accepts at most 100 URLs per refresh/preload request.
 const CDN_MAX_URLS_PER_REQUEST = 100;
 // RefreshObjectCaches: 50 req/s.
 const CDN_API_MAX_RPS = 50;
@@ -104,41 +111,6 @@ type CdnTaskLookupEntry = {
   objectPath: string;
   detail: string;
 };
-type QuotaSelection<T> = {
-  allowed: T[];
-  deniedCount: number;
-};
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
-function parseQuota(value: string | undefined): number {
-  const parsed = Number.parseInt(value ?? "0", 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-}
-
-function chunkByLimit(values: string[], size: number): string[][] {
-  const chunks: string[][] = [];
-  for (let index = 0; index < values.length; index += size) {
-    chunks.push(values.slice(index, index + size));
-  }
-  return chunks;
-}
-
-function selectByQuota<T>(
-  values: readonly T[],
-  remainingQuota: number,
-): QuotaSelection<T> {
-  const safeQuota = remainingQuota > 0 ? remainingQuota : 0;
-  const allowedCount = Math.min(values.length, safeQuota);
-  const deniedCount = values.length - allowedCount;
-
-  return {
-    allowed: values.slice(0, allowedCount),
-    deniedCount,
-  };
-}
 
 function warnQuotaExhausted(
   requestedCount: number,
@@ -262,7 +234,7 @@ async function describeMainCdnTasks(
     }
   }
 
-  info(
+  success(
     `CDN task status lookup complete: taskIds=${taskIds.length}, rows=${rows.length}, lookupFailures=${lookupFailures}. See the job summary for per-task details.`,
   );
 
@@ -271,7 +243,7 @@ async function describeMainCdnTasks(
 
 function createOssClient(
   inputs: ReturnType<typeof parseOssBaseInputs>,
-  credentials: ReturnType<typeof resolveCredentials>,
+  credentials: Credentials,
   oidcInputs: OidcInputs,
 ): OSSClient {
   const authType = credentials.securityToken ? "sts" : "access_key";
@@ -303,6 +275,32 @@ function createOssClient(
   }
 
   return new OssClientCtor(clientConfig);
+}
+
+async function resolveFreshCdnCredentials(
+  oidcInputs: OidcInputs,
+  credentials: Credentials,
+): Promise<Credentials> {
+  if (!credentials.securityToken) {
+    return credentials;
+  }
+
+  try {
+    const refreshed = await resolveOidcCredential(oidcInputs);
+    debug("[post:resolveFreshCdnCredentials] refreshedSecurityToken=true");
+    return {
+      accessKeyId: refreshed.accessKeyId,
+      accessKeySecret: refreshed.accessKeySecret,
+      securityToken: refreshed.securityToken,
+    };
+  } catch (error: unknown) {
+    warning(
+      `Failed to refresh CDN STS credentials before post-step CDN operations, falling back to state credentials: ${
+        errorMessage(error)
+      }`,
+    );
+    return credentials;
+  }
 }
 
 async function listRemoteKeys(
@@ -376,7 +374,7 @@ async function deleteOrphans(
     if (result.status === "fulfilled") {
       deleted += 1;
       deletedKeys.push(key);
-      info(`Deleted orphan OSS object: ${key}`);
+      success(`Deleted orphan OSS object: ${key}`);
       continue;
     }
 
@@ -407,7 +405,7 @@ async function refreshDeletedCdnObjects(
       )
     );
     urlRemain = parseQuota(quota.body?.urlRemain);
-    info(
+    network(
       `CDN quota for post step cleanup: urlRemain=${urlRemain}, requested=${deletedKeys.length}`,
     );
   } catch (error: unknown) {
@@ -431,11 +429,11 @@ async function refreshDeletedCdnObjects(
   const allowedUrls = selection.allowed.map((key) =>
     buildFileUrl(cdnBaseUrl, key)
   );
-  info(
+  network(
     `CDN refresh (post step cleanup): submitting ${allowedUrls.length} deleted URL(s)`,
   );
 
-  for (const batch of chunkByLimit(allowedUrls, CDN_MAX_URLS_PER_REQUEST)) {
+  for (const batch of chunk(allowedUrls, CDN_MAX_URLS_PER_REQUEST)) {
     try {
       const response = await limiter.schedule(() =>
         cdnClient.refreshObjectCaches(
@@ -447,7 +445,7 @@ async function refreshDeletedCdnObjects(
         )
       );
       if (response.body?.refreshTaskId) {
-        info(
+        network(
           `CDN refresh submitted: urls=${batch.length}, taskId=${response.body.refreshTaskId}`,
         );
       } else {
@@ -466,8 +464,7 @@ async function runPost(): Promise<void> {
   const inputs = parseOssBaseInputs();
 
   // Credentials are resolved only through OIDC in the pre step.
-  const credentials = resolveCredentialsFromState() ??
-    resolveCredentials();
+  const credentials = requireCredentialsFromState();
   debug(
     `[post:runPost] hasSecurityToken=${
       Boolean(credentials.securityToken)
@@ -480,6 +477,8 @@ async function runPost(): Promise<void> {
   const cdnEndpoint = getOptionalInput("cdn-endpoint");
   const mainRefreshTaskIdsRaw = getState(STATE_CDN_REFRESH_TASK_IDS);
   const mainPreloadTaskIdsRaw = getState(STATE_CDN_PRELOAD_TASK_IDS);
+  const mainCompleted = getState(STATE_MAIN_COMPLETED) === "true";
+  const cleanupSafe = getState(STATE_CLEANUP_SAFE) === "true";
   const mainRefreshTaskIds = parseTaskIdList(mainRefreshTaskIdsRaw);
   const mainPreloadTaskIds = parseTaskIdList(mainPreloadTaskIdsRaw);
   const mainTaskSources = formatTaskSources(
@@ -509,39 +508,57 @@ async function runPost(): Promise<void> {
 
   const ossLimiter = new ApiRateLimiter(inputs.apiRpsLimit);
   const client = createOssClient(inputs, credentials, oidcInputs);
+  let deleted = 0;
+  let deletedKeys: string[] = [];
+  let localKeyCount = 0;
+  let remoteCount = 0;
 
-  const localKeys = await collectLocalObjectKeys(
-    inputs.inputDir,
-    inputs.destinationPrefix,
-  );
+  if (cleanupSafe) {
+    const localKeys = await collectLocalObjectKeys(
+      inputs.inputDir,
+      inputs.destinationPrefix,
+    );
+    localKeyCount = localKeys.size;
 
-  const { deleted, deletedKeys, remoteCount } = await group(
-    "Comparing local and remote objects",
-    async () => {
-      const remoteKeys = await listRemoteKeys(
-        client,
-        ossLimiter,
-        inputs.destinationPrefix,
-      );
-      info(
-        `Cleanup comparison: local=${localKeys.size}, remote=${remoteKeys.length}, prefix='${inputs.destinationPrefix}'`,
-      );
-      const result = await deleteOrphans(
-        client,
-        ossLimiter,
-        localKeys,
-        remoteKeys,
-      );
-      info(`Cleanup complete: deleted=${result.deleted}`);
-      return { ...result, remoteCount: remoteKeys.length };
-    },
-  );
-  emitDebugNotice(
-    "OSS cleanup result",
-    `localKeys=${localKeys.size}, remoteKeys=${remoteCount}, deletedOrphans=${deleted}, prefix=${
-      inputs.destinationPrefix || "(root)"
-    }`,
-  );
+    const cleanupResult = await group(
+      "Comparing local and remote objects",
+      async () => {
+        const remoteKeys = await listRemoteKeys(
+          client,
+          ossLimiter,
+          inputs.destinationPrefix,
+        );
+        info(
+          `Cleanup comparison: local=${localKeys.size}, remote=${remoteKeys.length}, prefix='${inputs.destinationPrefix}'`,
+        );
+        const result = await deleteOrphans(
+          client,
+          ossLimiter,
+          localKeys,
+          remoteKeys,
+        );
+        info(`Cleanup complete: deleted=${result.deleted}`);
+        return { ...result, remoteCount: remoteKeys.length };
+      },
+    );
+    deleted = cleanupResult.deleted;
+    deletedKeys = cleanupResult.deletedKeys;
+    remoteCount = cleanupResult.remoteCount;
+    emitDebugNotice(
+      "OSS cleanup result",
+      `localKeys=${localKeyCount}, remoteKeys=${remoteCount}, deletedOrphans=${deleted}, prefix=${
+        inputs.destinationPrefix || "(root)"
+      }`,
+    );
+  } else if (!mainCompleted) {
+    info(
+      "OSS cleanup skipped because the main step did not complete successfully enough to mark cleanup as safe.",
+    );
+  } else {
+    info(
+      "OSS cleanup skipped because the deployment was not marked cleanup-safe, usually because one or more uploads failed.",
+    );
+  }
 
   const shouldRefreshDeletedObjects = cdnEnabled && cdnBaseUrl !== "" &&
     deletedKeys.length > 0;
@@ -562,14 +579,18 @@ async function runPost(): Promise<void> {
   }
 
   if (shouldRefreshDeletedObjects || shouldLookupMainTasks) {
+    const cdnCredentials = await resolveFreshCdnCredentials(
+      oidcInputs,
+      credentials,
+    );
     const cdnLimiter = new ApiRateLimiter(CDN_API_MAX_RPS);
     const cdnQuotaLimiter = new ApiRateLimiter(CDN_QUOTA_API_MAX_RPS);
     const cdnLookupLimiter = new ApiRateLimiter(CDN_QUOTA_API_MAX_RPS);
     const cdnClient = new CdnClientCtor({
-      accessKeyId: credentials.accessKeyId,
-      accessKeySecret: credentials.accessKeySecret,
-      securityToken: credentials.securityToken,
-      // Alibaba Cloud CDN is a global service; regionId is required by the Tea
+      accessKeyId: cdnCredentials.accessKeyId,
+      accessKeySecret: cdnCredentials.accessKeySecret,
+      securityToken: cdnCredentials.securityToken,
+      // Aliyun CDN is a global service; regionId is required by the Tea
       // SDK for internal endpoint resolution but has no effect on routing.
       // Strip the OSS-specific "oss-" prefix to derive a Tea-compatible region.
       regionId: inputs.region.replace(/^oss-/, ""),
@@ -590,7 +611,7 @@ async function runPost(): Promise<void> {
               cdnQuotaLimiter,
               deletedKeys,
               cdnBaseUrl,
-              credentials.securityToken,
+              cdnCredentials.securityToken,
             ),
         );
       } catch (error: unknown) {
@@ -609,7 +630,7 @@ async function runPost(): Promise<void> {
               cdnClient,
               cdnLookupLimiter,
               mainTaskSources,
-              credentials.securityToken,
+              cdnCredentials.securityToken,
             ),
         );
         cdnTaskStatusRows = taskReport.rows;
@@ -630,6 +651,15 @@ async function runPost(): Promise<void> {
 
   const postTable: SummaryTableRow[] = [
     [{ data: "Metric", header: true }, { data: "Value", header: true }],
+    [
+      "Cleanup status",
+      cleanupSafe
+        ? "completed"
+        : mainCompleted
+        ? "skipped (deployment not cleanup-safe)"
+        : "skipped (main step incomplete)",
+    ],
+    ["Local objects considered", String(localKeyCount)],
     ["Remote objects scanned", String(remoteCount)],
     ["Orphan objects deleted", String(deleted)],
   ];

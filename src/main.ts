@@ -1,24 +1,24 @@
-import { dirname } from "node:path";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 
 import {
-  debug,
   group,
-  info,
   isDebug,
   saveState,
-  setFailed,
   setOutput,
   summary,
-  warning,
-} from "@actions/core";
-type SummaryTableRow = Array<{ data: string; header?: boolean } | string>;
-import * as Cdn from "@alicloud/cdn20180510";
-import * as AliOssModule from "ali-oss";
-import mime from "mime-types";
+} from "npm/actions-core";
+import * as Cdn from "npm/alicloud-cdn20180510";
+import * as AliOssModule from "npm/ali-oss";
+import { chunk } from "jsr/collections";
 import * as exec from "npm/actions-exec";
 import * as io from "npm/actions-io";
+import formatter from "npm/ernest-logger-formatter";
 
+import { guessContentType, resolveCacheControl } from "./_asset-metadata.ts";
+import {
+  firstNonEmptyLine,
+  resolveBuildCommandExecutable,
+} from "./_build-command.ts";
 import { restoreLocalCache } from "./cache.ts";
 import {
   ApiRateLimiter,
@@ -26,13 +26,25 @@ import {
   buildObjectKey,
   collectFiles,
   emitDebugNotice,
+  errorMessage,
   getOptionalInput,
   parseBooleanInput,
   parseOssBaseInputs,
-  resolveCredentials,
-  resolveCredentialsFromState,
+  parseQuota,
+  requireCredentialsFromState,
+  resolveDefaultConstructor,
   resolveOssEndpoint,
+  selectByQuota,
 } from "./shared.ts";
+import {
+  debug,
+  fail,
+  info,
+  network,
+  start,
+  success,
+  warning,
+} from "./logger.ts";
 import {
   type OidcInputs,
   parseOidcInputs,
@@ -41,10 +53,12 @@ import {
 import {
   STATE_CDN_PRELOAD_TASK_IDS,
   STATE_CDN_REFRESH_TASK_IDS,
+  STATE_CLEANUP_SAFE,
   STATE_MAIN_COMPLETED,
 } from "./constants.ts";
 import type { Credentials, FileEntry } from "./shared.ts";
 
+type SummaryTableRow = Array<{ data: string; header?: boolean } | string>;
 type CdnAction = "refresh" | "preload";
 type ResponseHeaders = Record<string, unknown>;
 type CdnResponseBody = Record<string, unknown>;
@@ -57,10 +71,6 @@ type BatchSubmissionResult = {
   taskIds: string[];
   submittedBatches: number;
   submittedUrls: number;
-};
-type QuotaSelection<T> = {
-  allowed: T[];
-  deniedCount: number;
 };
 
 interface Inputs {
@@ -116,14 +126,13 @@ type CdnClient = {
   ): Promise<CdnApiResponse<{ requestId?: string; pushTaskId?: string }>>;
 };
 
-// deno-lint-ignore no-explicit-any
-const OssClientCtor = (AliOssModule as any).default as new (
-  config: Record<string, unknown>,
-) => OSSClient;
+const OssClientCtor = resolveDefaultConstructor<
+  new (config: Record<string, unknown>) => OSSClient
+>(AliOssModule, "ali-oss");
 
-const CdnClientCtor = Cdn.default as unknown as new (
-  config: Record<string, unknown>,
-) => CdnClient;
+const CdnClientCtor = resolveDefaultConstructor<
+  new (config: Record<string, unknown>) => CdnClient
+>(Cdn, "@alicloud/cdn20180510");
 const DescribeRefreshQuotaRequestCtor = Cdn
   .DescribeRefreshQuotaRequest as unknown as new (
     map?: Record<string, unknown>,
@@ -136,57 +145,16 @@ const PushObjectCacheRequestCtor = Cdn
   .PushObjectCacheRequest as unknown as new (
     map?: Record<string, unknown>,
   ) => unknown;
-// Alibaba Cloud CDN API accepts at most 100 URLs per refresh/preload request.
+// Aliyun CDN API accepts at most 100 URLs per refresh/preload request.
 const CDN_MAX_URLS_PER_REQUEST = 100;
-const FORCED_CONTENT_TYPES: Readonly<Record<string, string>> = Object.freeze({
-  "atom.xml": "application/atom+xml",
-  "feed.json": "application/feed+json",
-  "rss.xml": "application/rss+xml",
-});
 // RefreshObjectCaches and PushObjectCache: 50 req/s.
 const CDN_API_MAX_RPS = 50;
 // DescribeRefreshQuota: 20 req/s (stricter endpoint).
 const CDN_QUOTA_API_MAX_RPS = 20;
 // Maximum number of upload retry attempts per file.
 const MAX_UPLOAD_RETRIES = 3;
-const ANSI_BOLD = "\u001b[1m";
-const ANSI_FG_CYAN = "\u001b[38;5;45m";
-const ANSI_FG_GRAY = "\u001b[38;5;240m";
-const ANSI_FG_GREEN = "\u001b[38;5;46m";
-const ANSI_FG_RED = "\u001b[38;5;203m";
-const ANSI_FG_YELLOW = "\u001b[38;5;220m";
-const ANSI_RESET = "\u001b[0m";
 const UPLOAD_PROGRESS_BAR_WIDTH = 30;
 const UPLOAD_PROGRESS_PERCENT_STEP = 1;
-const NO_CACHE_CONTROL_VALUE = "no-cache, max-age=0, must-revalidate";
-const HOURLY_REVALIDATE_CACHE_CONTROL_VALUE =
-  "public, max-age=3600, must-revalidate";
-const WEEKLY_REVALIDATE_CACHE_CONTROL_VALUE =
-  "public, max-age=604800, must-revalidate";
-const IMMUTABLE_CACHE_CONTROL_VALUE = "public, max-age=31536000, immutable";
-const LEADING_ENV_ASSIGNMENT_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*=.*/;
-const HASHED_ASSET_PATTERN = /(?:\.[a-z0-9]{8,}|_[a-z0-9]{7,})\.[^.]+$/i;
-const HOURLY_REVALIDATE_EXTENSIONS = Object.freeze([
-  "css",
-  "js",
-  "json",
-  "pagefind",
-  "txt",
-  "webmanifest",
-  "xml",
-  "xsl",
-]);
-const WEEKLY_REVALIDATE_EXTENSIONS = Object.freeze([
-  "avif",
-  "ico",
-  "jpg",
-  "jpeg",
-  "png",
-  "svg",
-  "webp",
-  "woff",
-  "woff2",
-]);
 const VERSION_PROBE_ARGUMENTS = Object.freeze(
   [
     ["--version"],
@@ -235,68 +203,16 @@ function parseActions(
 
   return actions;
 }
-
-function guessContentType(absolutePath: string, relativePath: string): string {
-  const normalizedRelativePath = relativePath.replaceAll("\\", "/")
-    .toLowerCase();
-  const forcedContentType = FORCED_CONTENT_TYPES[normalizedRelativePath];
-
-  if (forcedContentType) {
-    return forcedContentType;
-  }
-
-  // Fall back to "inline" when the MIME type cannot be inferred: OSS treats
-  // this value as a signal to detect the content type from the file content.
-  return mime.lookup(absolutePath) || "inline";
-}
-
-function resolveCacheControl(relativePath: string): string | undefined {
-  const normalizedPath = relativePath.replaceAll("\\", "/").toLowerCase();
-  const fileName = normalizedPath.split("/").at(-1) ?? normalizedPath;
-  const extension = fileName.split(".").at(-1);
-
-  if (fileName === "sw.js" || normalizedPath.endsWith(".html")) {
-    return NO_CACHE_CONTROL_VALUE;
-  }
-
-  if (HASHED_ASSET_PATTERN.test(fileName)) {
-    return IMMUTABLE_CACHE_CONTROL_VALUE;
-  }
-
-  if (
-    normalizedPath.startsWith("pagefind/") ||
-    (extension && HOURLY_REVALIDATE_EXTENSIONS.includes(extension))
-  ) {
-    return HOURLY_REVALIDATE_CACHE_CONTROL_VALUE;
-  }
-
-  if (extension && WEEKLY_REVALIDATE_EXTENSIONS.includes(extension)) {
-    return WEEKLY_REVALIDATE_CACHE_CONTROL_VALUE;
-  }
-
-  return undefined;
-}
-
-function colorize(ansiCode: string, value: string): string {
-  return `${ansiCode}${value}${ANSI_RESET}`;
-}
-
 function buildUploadProgressBar(
   processedCount: number,
   totalCount: number,
 ): string {
   const safeTotal = Math.max(totalCount, 1);
-  const ratio = Math.max(0, Math.min(1, processedCount / safeTotal));
-  const filledWidth = Math.round(ratio * UPLOAD_PROGRESS_BAR_WIDTH);
-  const emptyWidth = UPLOAD_PROGRESS_BAR_WIDTH - filledWidth;
-  const filled = filledWidth > 0
-    ? colorize(ANSI_FG_GREEN, "=".repeat(filledWidth))
-    : "";
-  const empty = emptyWidth > 0
-    ? colorize(ANSI_FG_GRAY, "-".repeat(emptyWidth))
-    : "";
-
-  return `[${filled}${empty}]`;
+  return formatter.createProgressBar(
+    Math.min(processedCount, safeTotal),
+    safeTotal,
+    UPLOAD_PROGRESS_BAR_WIDTH,
+  );
 }
 
 function logUploadProgress(
@@ -307,18 +223,11 @@ function logUploadProgress(
   failedCount: number,
 ): void {
   const safeTotal = Math.max(totalCount, 1);
-  const percent = Math.floor((processedCount / safeTotal) * 100);
 
   info(
-    `${colorize(`${ANSI_BOLD}${ANSI_FG_CYAN}`, "OSS upload progress")} ${
+    `${formatter.createBadge("OSS UPLOAD", "cyan")} ${
       buildUploadProgressBar(processedCount, totalCount)
-    } ${colorize(ANSI_BOLD, `${percent}%`)} (${processedCount}/${totalCount}) ${
-      colorize(ANSI_FG_GREEN, `uploaded=${uploadedCount}`)
-    } ${colorize(ANSI_FG_YELLOW, `skipped=${skippedCount}`)} ${
-      failedCount > 0
-        ? colorize(ANSI_FG_RED, `failed=${failedCount}`)
-        : colorize(ANSI_FG_GRAY, `failed=${failedCount}`)
-    }`,
+    } (${processedCount}/${safeTotal}) uploaded=${uploadedCount} skipped=${skippedCount} failed=${failedCount}`,
   );
 }
 
@@ -365,7 +274,7 @@ function parseInputs(): Inputs {
 }
 
 async function runBuildCommand(command: string): Promise<void> {
-  info(`Executing local build command: ${command}`);
+  start(`Executing local build command: ${command}`);
 
   const exitCode = await exec.exec(command);
   if (exitCode !== 0) {
@@ -373,85 +282,6 @@ async function runBuildCommand(command: string): Promise<void> {
       `Build command failed with exit code ${exitCode}: ${command}`,
     );
   }
-}
-
-function tokenizeBuildCommand(command: string): string[] {
-  const tokens: string[] = [];
-  let currentToken = "";
-  let activeQuote: "'" | '"' | undefined;
-  let isEscaped = false;
-
-  for (const character of command) {
-    if (isEscaped) {
-      currentToken += character;
-      isEscaped = false;
-      continue;
-    }
-
-    if (!activeQuote && character === "\\") {
-      isEscaped = true;
-      continue;
-    }
-
-    if (character === "'" || character === '"') {
-      if (activeQuote === character) {
-        activeQuote = undefined;
-        continue;
-      }
-
-      if (!activeQuote) {
-        activeQuote = character;
-        continue;
-      }
-    }
-
-    if (!activeQuote && /\s/.test(character)) {
-      if (currentToken !== "") {
-        tokens.push(currentToken);
-        currentToken = "";
-      }
-      continue;
-    }
-
-    currentToken += character;
-  }
-
-  if (isEscaped) {
-    currentToken += "\\";
-  }
-
-  if (currentToken !== "") {
-    tokens.push(currentToken);
-  }
-
-  return tokens;
-}
-
-// Best effort only: build-command is arbitrary shell text, so we extract just
-// the first executable-like token and skip leading KEY=value assignments.
-function resolveBuildCommandExecutable(command: string): string | undefined {
-  const tokens = tokenizeBuildCommand(command);
-
-  for (const token of tokens) {
-    if (LEADING_ENV_ASSIGNMENT_PATTERN.test(token)) {
-      continue;
-    }
-
-    return token;
-  }
-
-  return undefined;
-}
-
-function firstNonEmptyLine(value: string): string | undefined {
-  for (const line of value.split(/\r?\n/)) {
-    const trimmedLine = line.trim();
-    if (trimmedLine !== "") {
-      return trimmedLine;
-    }
-  }
-
-  return undefined;
 }
 
 async function resolveExecutableVersion(
@@ -517,7 +347,7 @@ async function inspectBuildCommandExecutable(command: string): Promise<void> {
 
   const version = await resolveExecutableVersion(executablePath);
   if (version) {
-    info(
+    success(
       `Build command executable resolved: executable=${executable}, path=${executablePath}, version=${version}`,
     );
     return;
@@ -572,7 +402,7 @@ function createCdnClient(inputs: Inputs, credentials: Credentials): CdnClient {
     accessKeyId: credentials.accessKeyId,
     accessKeySecret: credentials.accessKeySecret,
     securityToken: credentials.securityToken,
-    // Alibaba Cloud CDN is a global service; regionId is required by the Tea
+    // Aliyun CDN is a global service; regionId is required by the Tea
     // SDK for internal endpoint resolution but has no effect on routing.
     // Strip the OSS-specific "oss-" prefix to derive a Tea-compatible region.
     regionId: inputs.region.replace(/^oss-/, ""),
@@ -581,6 +411,32 @@ function createCdnClient(inputs: Inputs, credentials: Credentials): CdnClient {
     readTimeout: inputs.sdkTimeoutMs,
     connectTimeout: inputs.sdkTimeoutMs,
   });
+}
+
+async function resolveFreshCdnCredentials(
+  inputs: Inputs,
+  credentials: Credentials,
+): Promise<Credentials> {
+  if (!credentials.securityToken) {
+    return credentials;
+  }
+
+  try {
+    const refreshed = await resolveOidcCredential(inputs.oidc);
+    debug("[main:resolveFreshCdnCredentials] refreshedSecurityToken=true");
+    return {
+      accessKeyId: refreshed.accessKeyId,
+      accessKeySecret: refreshed.accessKeySecret,
+      securityToken: refreshed.securityToken,
+    };
+  } catch (error: unknown) {
+    warning(
+      `Failed to refresh CDN STS credentials before CDN operations, falling back to state credentials: ${
+        errorMessage(error)
+      }`,
+    );
+    return credentials;
+  }
 }
 
 function isNotFoundError(error: unknown): boolean {
@@ -830,11 +686,6 @@ function filterFilesCoveredByDirectories(
   };
 }
 
-function parseQuota(value: string | undefined): number {
-  const parsed = Number.parseInt(value ?? "0", 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-}
-
 function formatActions(actions: Set<CdnAction>): string {
   if (actions.size === 0) {
     return "none";
@@ -877,66 +728,6 @@ function resolveRequestId(
     getHeaderValue(headers, "x-request-id");
 }
 
-function errorMessage(error: unknown): string {
-  if (!error || typeof error !== "object") {
-    return String(error);
-  }
-
-  const record = error as Record<string, unknown>;
-  const requestId = typeof record.requestId === "string"
-    ? record.requestId
-    : typeof record.data === "object" && record.data !== null
-    ? ((record.data as Record<string, unknown>).RequestId ??
-      (record.data as Record<string, unknown>).requestId) as
-        | string
-        | undefined
-    : undefined;
-
-  const details: string[] = [];
-  if (typeof record.message === "string" && record.message !== "") {
-    details.push(record.message);
-  } else if (error instanceof Error && error.message !== "") {
-    details.push(error.message);
-  }
-  if (typeof record.code === "string" && record.code !== "") {
-    details.push(`code=${record.code}`);
-  }
-  if (typeof record.statusCode === "number") {
-    details.push(`statusCode=${record.statusCode}`);
-  }
-  if (requestId) {
-    details.push(`requestId=${requestId}`);
-  }
-
-  if (details.length > 0) {
-    return details.join(", ");
-  }
-
-  return String(error);
-}
-
-function chunkByLimit(values: string[], size: number): string[][] {
-  const chunks: string[][] = [];
-  for (let index = 0; index < values.length; index += size) {
-    chunks.push(values.slice(index, index + size));
-  }
-  return chunks;
-}
-
-function selectByQuota<T>(
-  values: readonly T[],
-  remainingQuota: number,
-): QuotaSelection<T> {
-  const safeQuota = remainingQuota > 0 ? remainingQuota : 0;
-  const allowedCount = Math.min(values.length, safeQuota);
-  const deniedCount = values.length - allowedCount;
-
-  return {
-    allowed: values.slice(0, allowedCount),
-    deniedCount,
-  };
-}
-
 function warnQuotaExhausted(
   label: "directory refresh" | "refresh" | "preload",
   requestedCount: number,
@@ -963,7 +754,7 @@ async function submitRefreshBatches(
   let submittedBatches = 0;
   let submittedUrls = 0;
 
-  for (const batch of chunkByLimit(urls, CDN_MAX_URLS_PER_REQUEST)) {
+  for (const batch of chunk(urls, CDN_MAX_URLS_PER_REQUEST)) {
     try {
       const response = await limiter.schedule(() =>
         cdnClient.refreshObjectCaches(
@@ -983,7 +774,7 @@ async function submitRefreshBatches(
       const statusCode = response.statusCode ?? "unknown";
       if (response.body?.refreshTaskId) {
         taskIds.push(response.body.refreshTaskId);
-        info(
+        network(
           `CDN refresh submitted: objectType=${objectType}, urls=${batch.length}, statusCode=${statusCode}, requestId=${
             requestId ?? "n/a"
           }, taskId=${response.body.refreshTaskId}`,
@@ -1013,7 +804,7 @@ async function submitPreloadBatches(
   let submittedBatches = 0;
   let submittedUrls = 0;
 
-  for (const batch of chunkByLimit(urls, CDN_MAX_URLS_PER_REQUEST)) {
+  for (const batch of chunk(urls, CDN_MAX_URLS_PER_REQUEST)) {
     try {
       const response = await limiter.schedule(() =>
         cdnClient.pushObjectCache(
@@ -1032,7 +823,7 @@ async function submitPreloadBatches(
       const statusCode = response.statusCode ?? "unknown";
       if (response.body?.pushTaskId) {
         taskIds.push(response.body.pushTaskId);
-        info(
+        network(
           `CDN preload submitted: urls=${batch.length}, statusCode=${statusCode}, requestId=${
             requestId ?? "n/a"
           }, taskId=${response.body.pushTaskId}`,
@@ -1134,7 +925,7 @@ async function runCdnActions(
     }`,
   );
 
-  // Alibaba Cloud recommendation: all RefreshObjectCaches first, then all
+  // Aliyun recommendation: all RefreshObjectCaches first, then all
   // PushObjectCache. Purging stale content before preloading ensures POPs
   // always fetch the latest version from origin.
   if (shouldRefresh) {
@@ -1148,7 +939,7 @@ async function runCdnActions(
       const allowedDirectoryUrls = selection.allowed.map((key) =>
         buildDirectoryUrl(inputs.cdnBaseUrl, key)
       );
-      info(
+      network(
         `CDN refresh (Directory): submitting ${allowedDirectoryUrls.length} URL(s)`,
       );
       const result = await submitRefreshBatches(
@@ -1178,7 +969,7 @@ async function runCdnActions(
       const allowedRefreshUrls = selection.allowed.map((key) =>
         buildFileUrl(inputs.cdnBaseUrl, key)
       );
-      info(
+      network(
         `CDN refresh (File): submitting ${allowedRefreshUrls.length} URL(s)`,
       );
       const result = await submitRefreshBatches(
@@ -1208,7 +999,7 @@ async function runCdnActions(
       const allowedPreloadUrls = selection.allowed.map((key) =>
         buildFileUrl(inputs.cdnBaseUrl, key)
       );
-      info(
+      network(
         `CDN preload (File): submitting ${allowedPreloadUrls.length} URL(s)`,
       );
       const result = await submitPreloadBatches(
@@ -1231,7 +1022,7 @@ async function runCdnActions(
 
   const uniqueRefreshTaskIds = Array.from(new Set(refreshTaskIds));
   const uniquePreloadTaskIds = Array.from(new Set(preloadTaskIds));
-  info(
+  success(
     `CDN actions complete: refreshSubmissions=${refreshSubmissions}, refreshSubmittedUrls=${refreshSubmittedUrls}, refreshUniqueTasks=${uniqueRefreshTaskIds.length}, preloadSubmissions=${preloadSubmissions}, preloadSubmittedUrls=${preloadSubmittedUrls}, preloadUniqueTasks=${uniquePreloadTaskIds.length}`,
   );
   if (refreshSubmissions > uniqueRefreshTaskIds.length) {
@@ -1245,10 +1036,10 @@ async function runCdnActions(
     );
   }
   if (uniqueRefreshTaskIds.length > 0) {
-    info(`CDN refresh task IDs: ${uniqueRefreshTaskIds.join(",")}`);
+    network(`CDN refresh task IDs: ${uniqueRefreshTaskIds.join(",")}`);
   }
   if (uniquePreloadTaskIds.length > 0) {
-    info(`CDN preload task IDs: ${uniquePreloadTaskIds.join(",")}`);
+    network(`CDN preload task IDs: ${uniquePreloadTaskIds.join(",")}`);
   }
   emitDebugNotice(
     "CDN submission result",
@@ -1333,8 +1124,7 @@ export async function run(): Promise<void> {
     "Running local build command",
     () => runBuildCommand(inputs.buildCommand),
   );
-  const credentials = resolveCredentialsFromState() ??
-    resolveCredentials();
+  const credentials = requireCredentialsFromState();
   info(
     `CDN config: enabled=${inputs.cdnEnabled}, baseUrl=${
       inputs.cdnBaseUrl || "(empty)"
@@ -1348,12 +1138,9 @@ export async function run(): Promise<void> {
   const cdnLimiter = new ApiRateLimiter(CDN_API_MAX_RPS);
   const cdnQuotaLimiter = new ApiRateLimiter(CDN_QUOTA_API_MAX_RPS);
   const ossClient = createOssClient(inputs, credentials);
-  const cdnClient = inputs.cdnEnabled && inputs.cdnActions.size > 0
-    ? createCdnClient(inputs, credentials)
-    : undefined;
 
   const files = await collectFiles(inputs.inputDir);
-  info(`Found ${files.length} file(s) in ${resolve(inputs.inputDir)}`);
+  success(`Found ${files.length} file(s) in ${resolve(inputs.inputDir)}`);
   emitDebugNotice(
     "OSS deployment plan",
     `inputDir=${
@@ -1388,6 +1175,7 @@ export async function run(): Promise<void> {
       [],
       [],
     );
+    saveState(STATE_CLEANUP_SAFE, "true");
     saveState(STATE_MAIN_COMPLETED, "true");
     return;
   }
@@ -1403,9 +1191,22 @@ export async function run(): Promise<void> {
     "OSS upload result",
     `uploaded=${uploadResult.uploadedCount}, skipped=${uploadResult.skippedCount}, failed=${uploadResult.failedCount}, uploadedKeys=${uploadResult.uploadedKeys.length}`,
   );
+  saveState(
+    STATE_CLEANUP_SAFE,
+    uploadResult.failedCount === 0 ? "true" : "false",
+  );
 
   let refreshTaskIds: string[] = [];
   let preloadTaskIds: string[] = [];
+  const cdnRequested = inputs.cdnEnabled && inputs.cdnActions.size > 0;
+  const shouldCreateCdnClient = cdnRequested &&
+    uploadResult.uploadedKeys.length > 0;
+  const cdnCredentials = shouldCreateCdnClient
+    ? await resolveFreshCdnCredentials(inputs, credentials)
+    : undefined;
+  const cdnClient = cdnCredentials
+    ? createCdnClient(inputs, cdnCredentials)
+    : undefined;
 
   if (cdnClient && uploadResult.uploadedKeys.length > 0) {
     const client = cdnClient;
@@ -1419,7 +1220,7 @@ export async function run(): Promise<void> {
             cdnQuotaLimiter,
             uploadResult.uploadedKeys,
             inputs,
-            credentials,
+            cdnCredentials ?? credentials,
           ),
       );
       refreshTaskIds = cdnResult.refreshTaskIds;
@@ -1427,7 +1228,7 @@ export async function run(): Promise<void> {
     } catch (error: unknown) {
       warning(`CDN actions failed: ${errorMessage(error)}`);
     }
-  } else if (!cdnClient) {
+  } else if (!cdnRequested) {
     info(
       "CDN actions skipped: client not created (cdn-enabled=false or no CDN action configured)",
     );
@@ -1470,15 +1271,15 @@ export async function run(): Promise<void> {
     preloadTaskIds,
   );
   saveState(STATE_MAIN_COMPLETED, "true");
-  info(
+  success(
     `Deployment complete: uploaded=${uploadResult.uploadedCount}, skipped=${uploadResult.skippedCount}, failed=${uploadResult.failedCount}, total=${files.length}`,
   );
 }
 
 run().catch((error: unknown) => {
   if (error instanceof Error) {
-    setFailed(error.message);
+    fail(error.message);
     return;
   }
-  setFailed(String(error));
+  fail(String(error));
 });
